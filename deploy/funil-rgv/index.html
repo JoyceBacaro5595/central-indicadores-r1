@@ -429,7 +429,7 @@ function renderMonths(byM){
   for(let m=1;m<=CYC.length;m++){
     const a=byM[m]; if(!a.lead&&!a.ag&&!a.re&&!a.v) continue;
     const cell=(k)=>`<td class="num"><button class="cnt" data-k="${k}" data-m="${m}">${fmt(a[k])}</button></td>`;
-    rows.push(`<tr><td><b>${CYC[m-1][0]}</b> <span class="soft small">${st.ptype==='mes'?(m===12?'(até 03/12)':''):cdd(CYC[m-1][1])+' a '+cdd(CYC[m-1][2])+(m===CYC.length?' (em andamento)':'')}</span></td>${cell('lead')}${cell('mql')}${cell('ag')}${cell('re')}${cell('v')}<td class="num">${fmt(a.ch)}</td><td class="num">${brl(a.val)}</td><td class="num barcell"><span class="bn">${pf(pct(a.v,a.lead))}</span><span class="bar-i" style="width:${Math.round((a.lead?a.v/a.lead:0)/maxR*60)}px;background:var(--water)"></span></td></tr>`);
+    rows.push(`<tr><td><b>${CYC[m-1][0]}</b> <span class="soft small">${st.ptype==='mes'?(m===12?'(até 07/12)':''):cdd(CYC[m-1][1])+' a '+cdd(CYC[m-1][2])+(m===CYC.length?' (em andamento)':'')}</span></td>${cell('lead')}${cell('mql')}${cell('ag')}${cell('re')}${cell('v')}<td class="num">${fmt(a.ch)}</td><td class="num">${brl(a.val)}</td><td class="num barcell"><span class="bn">${pf(pct(a.v,a.lead))}</span><span class="bar-i" style="width:${Math.round((a.lead?a.v/a.lead:0)/maxR*60)}px;background:var(--water)"></span></td></tr>`);
   }
   const tb=document.querySelector('#months tbody'); tb.innerHTML=rows.join('');
   tb.querySelectorAll('button.cnt').forEach(b=>b.onclick=()=>openList(b.dataset.k,null,+b.dataset.m));
@@ -442,7 +442,7 @@ function renderMonths(byM){
 // ---- main render ---------------------------------------------------------
 function perLabel(){
   if(st.month) return st.ptype==='mes'?CYC[st.month-1][0]:CYC[st.month-1][0]+' ('+cdd(CYC[st.month-1][1])+' a '+cdd(CYC[st.month-1][2])+')';
-  return st.ptype==='mes'?'Em 2026 (até 03/12)':'Do RGV 38 ao RGV 46';
+  return st.ptype==='mes'?'Em 2026 (até 07/12)':'Do RGV 38 ao RGV 46';
 }
 function brlShort(v){ return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' mi':brl(v); }
 function renderHead(t){
@@ -556,7 +556,7 @@ const fm=document.getElementById('f-month');
 function buildPeriods(){
   CYC=st.ptype==='mes'?MESES:CYCLES; st.month=0;
   fm.innerHTML=st.ptype==='mes'
-    ?'<option value="0">Ano todo (até 03/12)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]}</option>`).join('')
+    ?'<option value="0">Ano todo (até 07/12)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]}</option>`).join('')
     :'<option value="0">Todos os ciclos (RGV 38 a 46)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]} · ${cdd(c[1])}/${String(c[1]).slice(2,4)} a ${cdd(c[2])}/${String(c[2]).slice(2,4)}${i===CYC.length-1?' (em andamento)':''}</option>`).join('');
   const w=st.ptype==='mes'?'mês':'ciclo';
   document.getElementById('lbl-per').textContent=st.ptype==='mes'?'Mês':'Ciclo';
@@ -579,7 +579,7 @@ document.getElementById('seg-more').onclick=()=>{st.showAll=!st.showAll;render()
 
 fetch('dados.json').then(r=>r.json()).then(j=>{
   DATA=j; D=j.dict;
-  document.getElementById('stamp').textContent=`Dados lidos do HubSpot em 03/12/2026 · ${fmt(j.rows.length)} negócios · datas no horário de Brasília.`;
+  document.getElementById('stamp').textContent=`Dados lidos do HubSpot em 07/12/2026 · ${fmt(j.rows.length)} negócios · datas no horário de Brasília.`;
   document.getElementById('foot').textContent='Fonte: HubSpot, pipelines Vendas Principal (RGV) e Pipeline de Vendas (Boleto). Planilha de auditoria com todos os negócios, regras e conferências: funil-rgv-empresarial-2026.xlsx.';
   render();
 }).catch(()=>{document.getElementById('funnel').innerHTML='<div class="loading">Não consegui carregar os dados. Recarregue a página.</div>';});
