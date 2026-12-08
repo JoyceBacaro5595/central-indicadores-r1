@@ -256,7 +256,7 @@ table th,table th:first-child,#seg th:last-child,#months th:last-child{text-alig
       <div class="rule"><h3>Reunião agendada</h3><p>Entrou em <code>DIAG. Agendado</code> ou em qualquer etapa depois dela (NoShow, DIAG. Reagendado, DIAG. Realizado, Follow Up 20/50/70%, 2º Reunião, Sinal). "Em Agendamento" não conta, porque ali o SDR ainda está tentando marcar. Data: a entrada mais antiga entre essas etapas.</p></div>
       <div class="rule"><h3>Reunião realizada</h3><p>Entrou em <code>DIAG. Realizado</code> ou depois (Follow Up 20/50/70%, 2º Reunião, Sinal). NoShow e Reagendado não contam. Ganho, Dinheiro em Casa e Finalizando sozinhos também não, porque há vendas fechadas sem reunião (por exemplo, no evento).</p></div>
       <div class="rule"><h3>Cadeiras</h3><p>Soma da quantidade dos itens de linha "Método RGV" de cada venda (uma empresa pode comprar várias cadeiras no mesmo negócio). As 5 vendas sem item de linha contam como 1 cadeira cada: 43820318508, 53284595891, 53450986065, 54352508049 e 61390352724.</p></div>
-      <div class="rule"><h3>Venda</h3><p>Regra oficial do relatório de vendas 2026: produto Método RGV. Principal: entrada em Ganho; sem Ganho, Dinheiro em Casa; sem os dois, Finalizando. Boleto: Contrato Assinado, Finalizando, Boleto Enviado ou Ganho, nessa ordem. Valor R$ 0,00 é cortesia e fica fora. Valor = campo Valor do negócio.</p></div>
+      <div class="rule"><h3>Venda</h3><p>Regra oficial do relatório de vendas 2026: produto Método RGV. Principal: entrada em Ganho; sem Ganho, Dinheiro em Casa; sem os dois, Finalizando. Boleto: Contrato Assinado, Finalizando, Boleto Enviado ou Ganho, nessa ordem. Decisão de 08/12: negócio que está em Ganho é venda, mesmo que não tenha passado pelas outras etapas. Valor R$ 0,00 é cortesia e fica fora. Valor = campo Valor do negócio.</p></div>
       <div class="rule"><h3>Canal</h3><p>Regra oficial dos funis (24/11): Zoom pago &gt; Máquina de Vendas &gt; Live &gt; Perpétuo; Indicação pela ordem cronológica. Usa os formulários do contato. Exceção (decisão de 03/12): se o contato tem form da Turnê/Convocação, mas o negócio foi criado pelo form do Perpétuo (o nome do negócio diz "PERPETUO", "Problema x Solução" ou "[RGV]"), vale o Perpétuo. Foram 1.505 negócios e 26 vendas que saíram da Máquina de Vendas. Negócios criados depois de 23/11 ainda não têm essa leitura e foram classificados só pela Origem do card (marcados na lista).</p></div>
       <div class="rule"><h3>UTM agrupada</h3><p>Junta as variações de <code>utm_source</code>/<code>utm_medium</code> do negócio: Meta Ads (pago), Meta formulário nativo (webhook), Instagram orgânico, Google Ads, Live, Sem UTM. A UTM vem do card do negócio, não do contato.</p></div>
       <div class="rule"><h3>Limite do HubSpot</h3><p>O HubSpot guarda só a última entrada em cada etapa. Se um negócio voltou para uma etapa, a data dela é a mais recente. Por isso 2 vendas do relatório de 24/11 mudaram de mês ou de etapa desde então (detalhe na planilha).</p></div>
@@ -437,7 +437,7 @@ function renderMonths(byM){
   for(let m=1;m<=CYC.length;m++){
     const a=byM[m]; if(!a.lead&&!a.ag&&!a.re&&!a.v) continue;
     const cell=(k)=>`<td class="num"><button class="cnt" data-k="${k}" data-m="${m}">${fmt(a[k])}</button></td>`;
-    rows.push(`<tr><td><b>${CYC[m-1][0]}</b> <span class="soft small">${st.ptype==='mes'?(m===12?'(até 07/12)':''):cdd(CYC[m-1][1])+' a '+cdd(CYC[m-1][2])+(m===CYC.length?' (em andamento)':'')}</span></td>${cell('lead')}${cell('mql')}${cell('ag')}${cell('re')}${cell('v')}<td class="num">${fmt(a.ch)}</td><td class="num">${brl(a.val)}</td><td class="num barcell"><span class="bn">${pf(pct(a.v,a.lead))}</span><span class="bar-i" style="width:${Math.round((a.lead?a.v/a.lead:0)/maxR*60)}px;background:var(--water)"></span></td></tr>`);
+    rows.push(`<tr><td><b>${CYC[m-1][0]}</b> <span class="soft small">${st.ptype==='mes'?(m===12?'(até 08/12)':''):cdd(CYC[m-1][1])+' a '+cdd(CYC[m-1][2])+(m===CYC.length?' (em andamento)':'')}</span></td>${cell('lead')}${cell('mql')}${cell('ag')}${cell('re')}${cell('v')}<td class="num">${fmt(a.ch)}</td><td class="num">${brl(a.val)}</td><td class="num barcell"><span class="bn">${pf(pct(a.v,a.lead))}</span><span class="bar-i" style="width:${Math.round((a.lead?a.v/a.lead:0)/maxR*60)}px;background:var(--water)"></span></td></tr>`);
   }
   const tb=document.querySelector('#months tbody'); tb.innerHTML=rows.join('');
   tb.querySelectorAll('button.cnt').forEach(b=>b.onclick=()=>openList(b.dataset.k,null,+b.dataset.m));
@@ -450,7 +450,7 @@ function renderMonths(byM){
 // ---- main render ---------------------------------------------------------
 function perLabel(){
   if(st.month) return st.ptype==='mes'?CYC[st.month-1][0]:CYC[st.month-1][0]+' ('+cdd(CYC[st.month-1][1])+' a '+cdd(CYC[st.month-1][2])+')';
-  return st.ptype==='mes'?'Em 2026 (até 07/12)':'Do RGV 38 ao RGV 46';
+  return st.ptype==='mes'?'Em 2026 (até 08/12)':'Do RGV 38 ao RGV 46';
 }
 function brlShort(v){ return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' mi':brl(v); }
 function renderHead(t){
@@ -590,7 +590,7 @@ const fm=document.getElementById('f-month');
 function buildPeriods(){
   CYC=st.ptype==='mes'?MESES:CYCLES; st.month=0;
   fm.innerHTML=st.ptype==='mes'
-    ?'<option value="0">Ano todo (até 07/12)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]}</option>`).join('')
+    ?'<option value="0">Ano todo (até 08/12)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]}</option>`).join('')
     :'<option value="0">Todos os ciclos (RGV 38 a 46)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]} · ${cdd(c[1])}/${String(c[1]).slice(2,4)} a ${cdd(c[2])}/${String(c[2]).slice(2,4)}${i===CYC.length-1?' (em andamento)':''}</option>`).join('');
   const w=st.ptype==='mes'?'mês':'ciclo';
   document.getElementById('lbl-per').textContent=st.ptype==='mes'?'Mês':'Ciclo';
@@ -613,7 +613,7 @@ document.getElementById('seg-more').onclick=()=>{st.showAll=!st.showAll;render()
 
 fetch('dados.json').then(r=>r.json()).then(j=>{
   DATA=j; D=j.dict;
-  document.getElementById('stamp').textContent=`Dados lidos do HubSpot em 07/12/2026 · ${fmt(j.rows.length)} negócios · datas no horário de Brasília.`;
+  document.getElementById('stamp').textContent=`Dados lidos do HubSpot em 08/12/2026 · ${fmt(j.rows.length)} negócios · datas no horário de Brasília.`;
   document.getElementById('foot').textContent='Fonte: HubSpot, pipelines Vendas Principal (RGV) e Pipeline de Vendas (Boleto). Planilha de auditoria com todos os negócios, regras e conferências: funil-rgv-empresarial-2026.xlsx.';
   render();
 }).catch(()=>{document.getElementById('funnel').innerHTML='<div class="loading">Não consegui carregar os dados. Recarregue a página.</div>';});
