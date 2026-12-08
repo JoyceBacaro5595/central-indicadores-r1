@@ -162,6 +162,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 32px}
 .top .in{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}
 .funnel{max-width:1400px;margin-inline:auto;width:100%}
 th,td{padding:clamp(6px,.7vw,11px) clamp(6px,.8vw,14px)}
+#cities td:first-child{min-width:160px}
 #seg td:first-child,#seg th:first-child{min-width:clamp(180px,17vw,460px)}
 @media (max-width:1440px){#seg,#months{font-size:14px}#seg th,#seg td{padding-left:7px;padding-right:7px}}
 #seg td:first-child button.seglink{overflow-wrap:break-word}
@@ -235,6 +236,13 @@ table th,table th:first-child,#seg th:last-child,#months th:last-child{text-alig
     <p class="small soft" id="rate-note"></p>
   </section>
 
+  <section id="city" aria-label="Máquina de Vendas por cidade">
+    <div class="sechead"><div><h2>Máquina de Vendas por cidade</h2><p class="soft" id="city-sub"></p></div></div>
+    <div class="tblwrap"><table id="cities"><thead><tr><th>Cidade do evento</th><th>Vendas</th><th>Cadeiras</th><th>Receita</th><th>Ticket médio</th><th>% das vendas</th><th>De onde veio a cidade</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div><button class="more" id="city-more" hidden></button></div>
+    <p class="small soft">Cidade do evento da Turnê em que a venda aconteceu. Ordem de leitura: 1) nome do card; 2) observação do closer; 3) formulário da Turnê ou Convocação do contato (o mais recente que tenha cidade); 4) se nada disso tem cidade, a data de criação do card: quando no mesmo dia pelo menos 3 vendas identificadas foram criadas e 70% ou mais são de uma cidade, vale essa cidade (marcado como "provável"; nas vendas em que deu para conferir pelo formulário, acertou 16 de 20). O campo Cidade do card não é usado, porque é a cidade onde o cliente mora, não a do evento. "Online" é a edição on-line (MQV Online / CNE On-line). "Imersão Black Friday 10X" é o evento sem cidade. Clique numa cidade para ver as vendas.</p>
+  </section>
+
   <section>
     <div class="sechead"><div><h2 id="h-per">Ciclo a ciclo</h2><p class="soft" id="m-sub">Use para conferir com o HubSpot. A soma dos ciclos é o total.</p></div></div>
     <div class="tblwrap"><table id="months"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
@@ -302,7 +310,7 @@ const yOf=d=>Math.floor(d/10000);
 function colorFor(dim,i){ if(dim==='canal') return CANAL_COLORS[D.canal[i]]||PAL[i%PAL.length]; return PAL[i%PAL.length]; }
 
 // ---- core counting -------------------------------------------------------
-// r = [id,c,lead,mql,ag,re,v,valor,cancel,canal,origem,ug,us,um,uc,et,pipe,cardonly,vq]
+// r = [id,c,lead,mql,ag,re,v,valor,cancel,canal,origem,ug,us,um,uc,et,pipe,cardonly,vq,chairs,lostdate,lr,lsrc,cidade(-1 se não é venda MdV),fonte da cidade]
 const CYCLES=[['RGV 38',20251211,20260202],['RGV 39',20260203,20260323],['RGV 40',20260324,20260427],['RGV 41',20260428,20260608],['RGV 42',20260609,20260721],['RGV 43',20260722,20260824],['RGV 44',20260825,20260928],['RGV 45',20260929,20261103],['RGV 46',20261104,20261208]];
 const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].map((m,i)=>[m+'/2026',20260001+(i+1)*100,20260031+(i+1)*100]);
 let CYC=CYCLES;
@@ -471,6 +479,31 @@ function renderLoss(t){
   };
   list(0,'loss-sdr'); list(1,'loss-cl');
 }
+let CITYALL=false;
+function renderCity(){
+  const mdv=D.canal.indexOf('Máquina de Vendas');
+  const sub=document.getElementById('city-sub'), tb=document.querySelector('#cities tbody'), tf=document.querySelector('#cities tfoot');
+  if(st.seg && st.seg.dim==='canal' && st.seg.i!==mdv){ sub.textContent='O filtro de canal atual não é Máquina de Vendas.'; tb.innerHTML=''; tf.innerHTML=''; return; }
+  const by=new Map(); const T={v:0,ch:0,val:0};
+  for(const r of DATA.rows){
+    if(r[9]!==mdv || r[23]<0) continue;
+    if(!passBase(r)) continue;
+    if(!stagesOf(r).v) continue;
+    let a=by.get(r[23]); if(!a){a={v:0,ch:0,val:0,src:{}};by.set(r[23],a);}
+    a.v++; a.ch+=r[19]||0; a.val+=r[7]; a.src[r[24]]=(a.src[r[24]]||0)+1; T.v++; T.ch+=r[19]||0; T.val+=r[7];
+  }
+  const ni=D.cidade.indexOf('Não identificada');
+  const rows=[...by.entries()].sort((x,y)=>(x[0]===ni)-(y[0]===ni)||y[1].v-x[1].v||y[1].val-x[1].val);
+  const known=rows.filter(x=>x[0]!==ni).length, nNi=(by.get(ni)||{v:0}).v;
+  sub.textContent=T.v?`${esc(perLabel())}: ${fmt(T.v)} vendas da Máquina de Vendas em ${fmt(known)} cidades. ${nNi?fmt(nNi)+' vendas ('+pf(pct(nNi,T.v))+') não têm a cidade no card nem nos formulários do contato.':'Todas com cidade.'}`:'Nenhuma venda da Máquina de Vendas com estes filtros.';
+  const mx=Math.max(...rows.map(x=>x[1].v),1);
+  const SH=['card','closer','form','CNE On-line','provável','sem cidade'];
+  const LIM=20; const shown=CITYALL?rows:rows.filter((x,k)=>k<LIM||x[0]===ni);
+  tb.innerHTML=shown.map(([i,a])=>`<tr><td style="text-align:left"><button class="seglink" data-c="${i}">${i===ni?'<i>':''}${esc(D.cidade[i])}${i===ni?'</i>':''}</button></td><td class="num"><button class="cnt" data-c="${i}">${fmt(a.v)}</button></td><td class="num">${fmt(a.ch)}</td><td class="num">${brl(a.val)}</td><td class="num">${brl(a.val/a.v)}</td><td class="num barcell"><span class="bn">${pf(pct(a.v,T.v))}</span><span class="bar-i" style="width:${Math.round(a.v/mx*60)}px;background:${i===ni?'var(--soft)':'var(--good)'}"></span></td><td class="small soft" style="text-align:left">${Object.entries(a.src).sort((x,y)=>y[1]-x[1]).map(([s,n])=>SH[s]+' '+n).join(' · ')}</td></tr>`).join('');
+  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>openList('v',{dim:'canal',i:mdv},0,null,+b.dataset.c));
+  const cm=document.getElementById('city-more'); cm.hidden=rows.length<=LIM+1; cm.textContent=CITYALL?'Mostrar só as 20 maiores':`Mostrar todas (${rows.length})`; cm.onclick=()=>{CITYALL=!CITYALL;renderCity();};
+  tf.innerHTML=T.v?`<tr><td style="text-align:left">Total</td><td class="num">${fmt(T.v)}</td><td class="num">${fmt(T.ch)}</td><td class="num">${brl(T.val)}</td><td class="num">${brl(T.val/T.v)}</td><td class="num" style="text-align:left">100%</td><td></td></tr>`:'';
+}
 function render(){
   document.getElementById('m-occ').setAttribute('aria-pressed',st.mode==='occ');
   document.getElementById('m-saf').setAttribute('aria-pressed',st.mode==='saf');
@@ -497,13 +530,13 @@ function render(){
       if(s.v){ const m=cycOf(r[6]); byM[m].v++; byM[0].v++; byM[m].val+=r[7]; byM[0].val+=r[7]; byM[m].ch+=r[19]||0; byM[0].ch+=r[19]||0; if(s.vNoMeet){byM[m].vNoMeet++;byM[0].vNoMeet++;} }
     }
   }
-  renderHead(total); renderFunnel(total); renderSeg(by,total); renderMonths(byM); renderLoss(total);
+  renderHead(total); renderFunnel(total); renderSeg(by,total); renderMonths(byM); renderCity(); renderLoss(total);
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 // ---- audit list ----------------------------------------------------------
 let LIST=[],LISTN=300,LISTK='lead';
-function openList(k,seg,month,reason){
+function openList(k,seg,month,reason,city){
   const saveMonth=st.month; if(month) st.month=month;
   const kk=k==='vNoMeet'?'v':k;
   LIST=DATA.rows.filter(r=>{
@@ -511,11 +544,12 @@ function openList(k,seg,month,reason){
     if(st.seg && !(seg && seg.dim===st.seg.dim) && r[DIMCOL[st.seg.dim]]!==st.seg.i) return false;
     if(seg && r[DIMCOL[seg.dim]]!==seg.i) return false;
     if(reason && (r[22]+'|'+r[21])!==reason) return false;
+    if(city!=null && r[23]!==city) return false;
     const s=stagesOf(r); return k==='vNoMeet'?s.vNoMeet:s[kk];
   });
   st.month=saveMonth;
   LISTK=kk;
-  const label={lead:'Leads',mql:'MQL',ag:'Reuniões agendadas',re:'Reuniões realizadas',v:'Vendas',lost:'Perdidos'}[kk]+(k==='vNoMeet'?' sem reunião realizada':'')+(reason?' · '+D.lr[+reason.split('|')[1]]:'');
+  const label={lead:'Leads',mql:'MQL',ag:'Reuniões agendadas',re:'Reuniões realizadas',v:'Vendas',lost:'Perdidos'}[kk]+(k==='vNoMeet'?' sem reunião realizada':'')+(reason?' · '+D.lr[+reason.split('|')[1]]:'')+(city!=null?' · '+D.cidade[city]:'');
   const parts=[];
   const mm=month||st.month; parts.push(mm?CYC[mm-1][0]:(st.ptype==='mes'?'2026':'RGV 38 a 46'));
   parts.push((st.mode==='occ'?'em que aconteceu':'safra (criação do lead)')+' · por '+(st.ptype==='mes'?'mês':'ciclo'));
@@ -532,11 +566,11 @@ function openList(k,seg,month,reason){
 }
 function filtered(){
   const q=document.getElementById('d-q').value.trim().toLowerCase(); if(!q) return LIST;
-  return LIST.filter(r=>[r[0],D.et[r[15]],D.canal[r[9]],D.origem[r[10]],D.us[r[12]],D.um[r[13]],D.uc[r[14]],D.pipe[r[16]]].join(' ').toLowerCase().includes(q));
+  return LIST.filter(r=>[r[0],D.et[r[15]],D.canal[r[9]],D.origem[r[10]],D.us[r[12]],D.um[r[13]],D.uc[r[14]],D.pipe[r[16]],r[23]>=0?D.cidade[r[23]]:''].join(' ').toLowerCase().includes(q));
 }
 function drawList(){
   const L=filtered(); const show=L.slice(0,LISTN);
-  document.getElementById('d-body').innerHTML=show.map(r=>`<tr><td><a href="https://app.hubspot.com/contacts/${PORTAL}/record/0-3/${r[0]}" target="_blank" rel="noopener">${r[0]}</a></td><td>${dstr(r[1])}</td><td>${dstr(dateFor(r,LISTK))}${LISTK==='v'?`<br><span class="soft">${esc(D.vq[r[18]])}</span>`:''}${LISTK==='lost'&&r[20]?`<br><span class="soft">${['SDR','Closer','Boleto'][r[22]]}: ${esc(D.lr[r[21]])}</span>`:''}</td><td>${esc(D.et[r[15]])}</td><td>${D.pipe[r[16]]==='Boleto'?'Boleto':'Principal'}</td><td>${esc(D.canal[r[9]])}${r[17]?' <span class="soft" title="Classificado só pela Origem do card">(pelo card)</span>':''}</td><td>${esc(D.origem[r[10]])}</td><td>${esc(D.us[r[12]])} / ${esc(D.um[r[13]])}</td><td style="text-align:left;white-space:normal;min-width:220px">${esc(D.uc[r[14]])}</td><td class="num">${r[6]?brl(r[7])+`<br><span class="soft">${fmt(r[19]||0)} cad.</span>`:''}</td></tr>`).join('');
+  document.getElementById('d-body').innerHTML=show.map(r=>`<tr><td><a href="https://app.hubspot.com/contacts/${PORTAL}/record/0-3/${r[0]}" target="_blank" rel="noopener">${r[0]}</a></td><td>${dstr(r[1])}</td><td>${dstr(dateFor(r,LISTK))}${LISTK==='v'?`<br><span class="soft">${esc(D.vq[r[18]])}</span>`:''}${LISTK==='lost'&&r[20]?`<br><span class="soft">${['SDR','Closer','Boleto'][r[22]]}: ${esc(D.lr[r[21]])}</span>`:''}</td><td>${esc(D.et[r[15]])}</td><td>${D.pipe[r[16]]==='Boleto'?'Boleto':'Principal'}</td><td>${esc(D.canal[r[9]])}${r[17]?' <span class="soft" title="Classificado só pela Origem do card">(pelo card)</span>':''}${r[23]>=0?`<br><span class="soft">${esc(D.cidade[r[23]])} · ${esc(D.cfonte[r[24]])}</span>`:''}</td><td>${esc(D.origem[r[10]])}</td><td>${esc(D.us[r[12]])} / ${esc(D.um[r[13]])}</td><td style="text-align:left;white-space:normal;min-width:220px">${esc(D.uc[r[14]])}</td><td class="num">${r[6]?brl(r[7])+`<br><span class="soft">${fmt(r[19]||0)} cad.</span>`:''}</td></tr>`).join('');
   const more=document.getElementById('d-more'); more.hidden=L.length<=LISTN;
   document.getElementById('d-msg').textContent=L.length!==LIST.length?`${fmt(L.length)} na busca`:'';
 }
