@@ -311,7 +311,7 @@ function colorFor(dim,i){ if(dim==='canal') return CANAL_COLORS[D.canal[i]]||PAL
 
 // ---- core counting -------------------------------------------------------
 // r = [id,c,lead,mql,ag,re,v,valor,cancel,canal,origem,ug,us,um,uc,et,pipe,cardonly,vq,chairs,lostdate,lr,lsrc,cidade(-1 se não é venda MdV),fonte da cidade]
-const CYCLES=[['RGV 38',20251211,20260202],['RGV 39',20260203,20260323],['RGV 40',20260324,20260427],['RGV 41',20260428,20260608],['RGV 42',20260609,20260721],['RGV 43',20260722,20260824],['RGV 44',20260825,20260928],['RGV 45',20260929,20261103],['RGV 46',20261104,20261208],['RGV 47',20261209,20261214]];
+const CYCLES=[['RGV 38',20251211,20260202],['RGV 39',20260203,20260323],['RGV 40',20260324,20260427],['RGV 41',20260428,20260608],['RGV 42',20260609,20260721],['RGV 43',20260722,20260824],['RGV 44',20260825,20260928],['RGV 45',20260929,20261103],['RGV 46',20261104,20261208],['RGV 47',20261209,20270201]];
 const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].map((m,i)=>[m+'/2026',20260001+(i+1)*100,20260031+(i+1)*100]);
 let CYC=CYCLES;
 const cdd=d=>String(d).slice(6,8)+'/'+String(d).slice(4,6);
