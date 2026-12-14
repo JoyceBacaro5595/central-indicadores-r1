@@ -237,7 +237,7 @@ tfoot td{font-weight:800}
 <section class="rules"><h2>Regras</h2>
   <p><b>Venda:</b> negócio que entrou em Boleto, Permuta ou Ganho (pipeline [OFICIAL] Clube R1; na Renovação, as etapas equivalentes). Data da venda = primeira entrada numa dessas etapas. Negócio que depois voltou para uma etapa anterior ou para Perdido não conta. Cancelados contam e aparecem em vermelho.</p>
   <p><b>Tipo:</b> Operação Trator = produto ou item de linha "Operação Trator". Aditivo de inclusão de membro = nome do card com "aditivo" ou "inclusão de membro" (roxo). Renovação = pipeline [OFICIAL] Renovação Clube R1 (amarelo), com funil próprio.</p>
-  <p><b>Funil:</b> etapas do pipeline do Clube. Um negócio conta numa etapa se entrou nela ou em qualquer etapa seguinte. Na visão por mês, cada etapa entra no mês em que aconteceu e "Negócios criados" usa a data de criação. Na visão por ciclo, o ciclo é o campo "Origem Clube R1" e vale tudo o que aconteceu com aquele negócio, em qualquer data.</p>
+  <p><b>Funil:</b> etapas do pipeline do Clube. "Em negociação" junta a etapa "P. Aprovação Head de Vendas". Um negócio conta numa etapa se entrou nela ou em qualquer etapa seguinte. Na visão por mês, cada etapa entra no mês em que aconteceu e "Negócios criados" usa a data de criação. Na visão por ciclo, o ciclo é o campo "Origem Clube R1" e vale tudo o que aconteceu com aquele negócio, em qualquer data.</p>
   <p><b>Valores</b> = campo Valor do negócio.</p></section>
 </div></main>
 <footer class="pad"><div class="in"><p class="small soft" id="foot"></p></div></footer>
@@ -249,7 +249,7 @@ const pf=x=>x==null||!isFinite(x)?'–':(x*100).toLocaleString('pt-BR',{maximumF
 const fd=n=>{n=String(n);return n.length===8?`${n.slice(6)}/${n.slice(4,6)}/${n.slice(0,4)}`:''};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let J,D,st={p:'cic',per:'',tipo:'',dim:6,lim:200,dimAll:false,q:''};
-const STEPS={'Clube R1':['Negócios criados','Aprovados','Em negociação','Sinal','Contrato Enviado','Venda (Boleto em diante)'],'Renovação Clube R1':['Negócios criados','Carta / Agenda BH','Em Negociação','Contrato Enviado','Venda (Boleto em diante)']};
+const STEPS={'Clube R1':['Negócios criados','Aprovados','Em negociação + P. Aprovação Head','Sinal','Contrato Enviado','Venda (Boleto em diante)'],'Renovação Clube R1':['Negócios criados','Carta / Agenda BH','Em Negociação','Contrato Enviado','Venda (Boleto em diante)']};
 const ocNum=s=>{const m=/RGV\s*(\d+)/.exec(s||'');return m?+m[1]:null};
 function ocGroup(s){const n=ocNum(s);if(n==null)return 'Sem origem';if(n>=38)return 'RGV '+n;return 'RGV 37 ou anterior'}
 const OCS=['RGV 47','RGV 46','RGV 45','RGV 44','RGV 43','RGV 42','RGV 41','RGV 40','RGV 39','RGV 38','RGV 37 ou anterior','Sem origem'];
