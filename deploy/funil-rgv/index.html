@@ -311,7 +311,7 @@ function colorFor(dim,i){ if(dim==='canal') return CANAL_COLORS[D.canal[i]]||PAL
 
 // ---- core counting -------------------------------------------------------
 // r = [id,c,lead,mql,ag,re,v,valor,cancel,canal,origem,ug,us,um,uc,et,pipe,cardonly,vq,chairs,lostdate,lr,lsrc,cidade(-1 se não é venda MdV),fonte da cidade]
-const CYCLES=[['RGV 38',20251211,20260202],['RGV 39',20260203,20260323],['RGV 40',20260324,20260427],['RGV 41',20260428,20260608],['RGV 42',20260609,20260721],['RGV 43',20260722,20260824],['RGV 44',20260825,20260928],['RGV 45',20260929,20261103],['RGV 46',20261104,20261208]];
+const CYCLES=[['RGV 38',20251211,20260202],['RGV 39',20260203,20260323],['RGV 40',20260324,20260427],['RGV 41',20260428,20260608],['RGV 42',20260609,20260721],['RGV 43',20260722,20260824],['RGV 44',20260825,20260928],['RGV 45',20260929,20261103],['RGV 46',20261104,20261208],['RGV 47',20261209,20261214]];
 const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].map((m,i)=>[m+'/2026',20260001+(i+1)*100,20260031+(i+1)*100]);
 let CYC=CYCLES;
 const cdd=d=>String(d).slice(6,8)+'/'+String(d).slice(4,6);
@@ -450,7 +450,7 @@ function renderMonths(byM){
 // ---- main render ---------------------------------------------------------
 function perLabel(){
   if(st.month) return st.ptype==='mes'?CYC[st.month-1][0]:CYC[st.month-1][0]+' ('+cdd(CYC[st.month-1][1])+' a '+cdd(CYC[st.month-1][2])+')';
-  return st.ptype==='mes'?'Em 2026 (até 14/12)':'Do RGV 38 ao RGV 46';
+  return st.ptype==='mes'?'Em 2026 (até 14/12)':'Do RGV 38 ao RGV 47';
 }
 function brlShort(v){ return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' mi':brl(v); }
 function renderHead(t){
@@ -551,7 +551,7 @@ function openList(k,seg,month,reason,city){
   LISTK=kk;
   const label={lead:'Leads',mql:'MQL',ag:'Reuniões agendadas',re:'Reuniões realizadas',v:'Vendas',lost:'Perdidos'}[kk]+(k==='vNoMeet'?' sem reunião realizada':'')+(reason?' · '+D.lr[+reason.split('|')[1]]:'')+(city!=null?' · '+D.cidade[city]:'');
   const parts=[];
-  const mm=month||st.month; parts.push(mm?CYC[mm-1][0]:(st.ptype==='mes'?'2026':'RGV 38 a 46'));
+  const mm=month||st.month; parts.push(mm?CYC[mm-1][0]:(st.ptype==='mes'?'2026':'RGV 38 a 47'));
   parts.push((st.mode==='occ'?'em que aconteceu':'safra (criação do lead)')+' · por '+(st.ptype==='mes'?'mês':'ciclo'));
   if(st.pipe) parts.push(st.pipe);
   if(st.seg && !(seg && seg.dim===st.seg.dim)) parts.push(DIMNAME[st.seg.dim]+': '+D[DIMS[st.seg.dim]][st.seg.i]);
@@ -591,7 +591,7 @@ function buildPeriods(){
   CYC=st.ptype==='mes'?MESES:CYCLES; st.month=0;
   fm.innerHTML=st.ptype==='mes'
     ?'<option value="0">Ano todo (até 14/12)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]}</option>`).join('')
-    :'<option value="0">Todos os ciclos (RGV 38 a 46)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]} · ${cdd(c[1])}/${String(c[1]).slice(2,4)} a ${cdd(c[2])}/${String(c[2]).slice(2,4)}${i===CYC.length-1?' (em andamento)':''}</option>`).join('');
+    :'<option value="0">Todos os ciclos (RGV 38 a 47)</option>'+CYC.map((c,i)=>`<option value="${i+1}">${c[0]} · ${cdd(c[1])}/${String(c[1]).slice(2,4)} a ${cdd(c[2])}/${String(c[2]).slice(2,4)}${i===CYC.length-1?' (em andamento)':''}</option>`).join('');
   const w=st.ptype==='mes'?'mês':'ciclo';
   document.getElementById('lbl-per').textContent=st.ptype==='mes'?'Mês':'Ciclo';
   document.getElementById('lbl-mode').textContent='Contar pelo '+w;
