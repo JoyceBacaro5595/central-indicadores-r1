@@ -349,7 +349,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)
 document.getElementById('q').oninput=e=>{st.q=e.target.value;renderList(base())};
 document.getElementById('l-more').onclick=()=>{st.all=true;renderList(base())};
 document.getElementById('csv').onclick=csv;
-fetch('/live.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;J.rows.forEach(r=>{r.lv=lvl(r);r.sale=['1121488310','1089132034','1089131937'].includes(r.etapa_id)});
+fetch('/api/live').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/live.json',{cache:'no-store'}).then(r=>r.json())).then(j=>{J=j;J.rows.forEach(r=>{r.lv=lvl(r);r.sale=['1121488310','1089132034','1089131937'].includes(r.etapa_id)});
   sel('f-fat','fat',order(J.rows.map(r=>r.fat),FAT).filter(v=>J.rows.some(r=>r.fat===v)),'Todas as faixas');
   sel('f-func','func',order(J.rows.map(r=>r.func),FUNC).filter(v=>J.rows.some(r=>r.func===v)),'Todas');
   sel('f-dono','dono',[...new Set(J.rows.map(r=>r.dono))].sort(),'Todos');
