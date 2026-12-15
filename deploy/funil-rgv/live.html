@@ -239,7 +239,7 @@ tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
   </div>
 </div>
 <main class="pad"><div class="in">
-<section><div class="sechead"><div><h2>Funil de vendas</h2><p class="soft">Quantos negócios chegaram em cada etapa (ou passaram dela). Clique numa etapa para ver os negócios na lista de auditoria.</p></div></div>
+<section><div class="sechead"><div><h2>Funil de vendas</h2><p class="soft">Quantos negócios estão em cada etapa ou numa etapa seguinte. Clique numa etapa para ver os negócios na lista de auditoria.</p></div></div>
   <div class="cf" id="funnel"></div></section>
 <section><div class="sechead"><div><h2>Etapa atual</h2><p class="soft">Onde cada negócio está agora no pipeline Vendas Principal (RGV).</p></div></div>
   <div class="tblwrap"><table id="t-et" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
@@ -258,7 +258,7 @@ tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
   <div><button class="more" id="l-more" hidden>Mostrar todos</button></div></section>
 <section class="rules"><h2>Regras</h2>
   <p><b>Base:</b> todos os negócios do HubSpot cujo nome termina em "LIVE - MESA EXECUTIVA". Hoje estão todos no pipeline Vendas Principal (RGV). Sem filtro de ciclo: a live é um evento só.</p>
-  <p><b>Funil:</b> um negócio conta numa etapa se está nela, numa etapa seguinte, ou já entrou nela antes (datas "Date entered" do HubSpot). Em atendimento = saiu de MQL (Ligar Agora, dias de contato e seguintes). Agendamento = Em Qualificação, Em Agendamento ou seguintes. Perdidos contam até a última etapa em que entraram.</p>
+  <p><b>Funil:</b> um negócio em aberto conta numa etapa só se a etapa atual dele é essa ou uma seguinte. Quem passou por uma etapa e voltou para uma anterior não conta nela (regra da Joyce, 15/12). Em atendimento = saiu de MQL (Ligar Agora, dias de contato e seguintes). Agendamento = Em Qualificação, Em Agendamento ou seguintes. Perdidos contam até a última etapa em que entraram (datas "Date entered" do HubSpot).</p>
   <p><b>Venda:</b> regra oficial RGV: Dinheiro Em Casa, Finalizando ou Ganho no pipeline Principal. Negócio que voltou de uma dessas etapas não conta.</p>
   <p><b>Faixas:</b> campos oficiais "Faturamento mensal" (faturamento_mensal_oficial) e "Número de funcionários" (numero_de_funcionarios_oficial), preenchidos em 100% dos negócios. Os campos de SDR e Closer estão quase todos vazios e não foram usados.</p>
   <p><b>Limitação:</b> a etapa "Ligar Agora" não tem data de entrada no HubSpot; um negócio perdido que só passou por ela aparece como "Leads".</p>
@@ -276,8 +276,9 @@ const fmt=n=>n.toLocaleString('pt-BR');const pct=(a,b)=>b?(100*a/b).toLocaleStri
 const fd=s=>s?s.split('-').reverse().join('/'):'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lvl(r){ // furthest funnel index reached
-  const lost=r.etapa_id==='1089131938';let m=lost?0:Math.max(r.idx,0);
-  for(const k in r.dt){if(k in DIDX)m=Math.max(m,DIDX[k])}
+  // em aberto: vale só a etapa atual (quem voltou para etapa anterior não conta); perdido: última etapa em que entrou
+  if(r.etapa_id!=='1089131938')return Math.max(r.idx,0);
+  let m=0;for(const k in r.dt){if(k in DIDX)m=Math.max(m,DIDX[k])}
   return m}
 function stepOf(r){let s=0;STEPS.forEach(([n,t],i)=>{if(i<6&&r.lv>=t)s=i});if(r.sale)s=6;return s}
 function reach(r,i){return i===6?r.sale:r.lv>=STEPS[i][1]}
