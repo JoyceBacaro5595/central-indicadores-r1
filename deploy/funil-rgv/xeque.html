@@ -340,7 +340,7 @@ details.more-d>div{padding:0 14px 14px;display:flex;flex-direction:column;gap:14
 .bar .chk{min-height:36px}
 .secnav a{min-height:32px;padding:4px 12px}
 main{padding-top:4px}
-.tf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,2.6vw,32px);align-items:start}
+.tf{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:clamp(18px,2.6vw,32px);align-items:start}
 .tfl{display:flex;flex-direction:column;gap:3px}
 .tfr{display:grid;grid-template-columns:minmax(110px,10em) minmax(0,1fr) minmax(120px,11em);gap:4px 14px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:3px 6px;border-radius:10px;cursor:pointer}
 .tfr:hover{background:var(--hover)}
@@ -382,9 +382,9 @@ main{padding-top:4px}
 <main class="pad"><div class="in">
 
 <div class="zone" id="sec-geral"><h2 class="zt">Visão geral</h2>
-<section aria-labelledby="h-tf"><div class="sechead"><div><h3 id="h-tf">Funil de vendas da live · leads da planilha</h3><p class="sub">Levantadas de mão = pessoas únicas da planilha do formulário, <b>já sem duplicados (mesmo e-mail ou telefone) e sem testes</b>. Das levantadas em diante, a etapa vem do card da live no HubSpot (quem não tem card da live para em Levantadas de mão). Etapas cumulativas. Clique numa etapa para ver as pessoas.</p></div></div>
+<section aria-labelledby="h-tf"><div class="sechead"><div><h3 id="h-tf">Funil de vendas da live</h3><p class="sub">Levantadas de mão = pessoas únicas da planilha do formulário, <b>já sem duplicados (mesmo e-mail ou telefone) e sem testes</b>. Oportunidades = pessoas com card da live no HubSpot. Daí em diante, só dados do HubSpot, com etapas cumulativas. Clique numa etapa para ver as pessoas.</p></div></div>
   <div class="tf"><div class="card"><div class="tfl" id="tfun"></div><p class="fnote" id="tf-note"></p></div>
-  <aside class="side" aria-labelledby="h-fora"><h3 id="h-fora" style="font-size:1.05rem">Fora da planilha · só card da live</h3><p class="fnote">Pessoas com card da live que não preencheram o formulário. Não entram no funil ao lado porque não são levantadas de mão, mas entram na receita atribuída.</p><div id="fora"></div></aside></div></section>
+</div></section>
 <section aria-label="Destaques"><div class="hl" id="hl"></div><p class="sec2" id="sec2"></p></section>
 
 <div class="two">
@@ -443,7 +443,7 @@ main{padding-top:4px}
 <div class="zone" id="metodo"><h2 class="zt">Metodologia</h2>
 <section class="rules" style="display:block">
   <p><b>Base:</b> a planilha de leads do formulário "DE FRENTE COM RICARDO - XEQUE MATE" mais os cards da live no HubSpot com nome contendo "Xeque Mate", "Cheque Mate", "Live Tributário" ou "Live Tributária", criados no período indicado no topo. Ficam de fora o formulário "FUNIL XEQUE MATE / OUTRA" de dezembro e o perpétuo "Aula Xeque-Mate Tributário" (opção A, Joyce 16/12).</p>
-  <p><b>Levantadas de mão:</b> todas as pessoas da planilha, sem duplicados (linhas juntadas por e-mail ou telefone) e sem testes (nome ou e-mail com "teste"), com ou sem card (alinhamento da Joyce, 16/12). É a base do funil de vendas do topo.</p>
+  <p><b>Levantadas de mão:</b> todas as pessoas da planilha, sem duplicados (linhas juntadas por e-mail ou telefone) e sem testes (nome ou e-mail com "teste"), com ou sem card (alinhamento da Joyce, 16/12). É a primeira etapa do funil de vendas do topo; Oportunidades e as etapas seguintes vêm só do HubSpot (as 114 pessoas com card da live, dentro ou fora da planilha).</p>
   <p><b>Fora da análise de 114 pessoas (resto da página):</b> leads da planilha sem nenhum card no HubSpot desde 16/11, e leads da planilha que só têm card de outra origem (estes listados na tabela separada; regras da Joyce, 16/12). Paulo (Boleto, etapa Aprovado) conta como Sinal.</p>
   <p><b>Pessoa:</b> linhas da planilha e cards são juntados pelo mesmo e-mail ou telefone (DDD + 8 últimos dígitos). Linhas "Duplicado" da planilha viram uma pessoa só. Testes ("teste") ficam fora, salvo com o filtro.</p>
   <p><b>Card considerado:</b> se a pessoa tem mais de um card da live, vale o mais avançado (venda primeiro). Os outros aparecem na auditoria. Cards de outras origens aparecem só para conferência e não contam.</p>
@@ -484,17 +484,14 @@ const fatv=p=>p.fonte_faixa+'|'+p.fat;
 const isSale=p=>p.c&&p.c.sale;const rev=rs=>rs.filter(isSale).reduce((a,p)=>a+p.c.valor,0);const cads=rs=>rs.filter(isSale).reduce((a,p)=>a+p.c.cad,0);
 function filt(p){return (!st.origem||p.origem===st.origem)&&(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono)}
 function lev(){return J.all.filter(p=>p.linhas>0&&filt(p))}
-const TF=[['Leads (planilha)','linhas do formulário, sem testes',null],['Levantadas de mão','sem duplicados e sem testes',0],['Reunião agendada','',4],['Reunião realizada','',5],['Sinal','inclui quem chegou a venda',6],['Venda','',7]];
-function topFunnel(){const L=lev(),ln=L.reduce((a,p)=>a+p.linhas,0);const v=TF.map(s=>s[2]===null?ln:L.filter(p=>reach(p,s[2])).length);const mx=v[0];
-  const W=v.map(x=>mx?100*x/mx:0);
-  $('tfun').innerHTML=TF.map((s,i)=>{const w0=W[i],w1=i<5?W[i+1]:W[i]*.92;const cl=w0?'polygon(0 0,100% 0,'+(50+50*w1/w0)+'% 100%,'+(50-50*w1/w0)+'% 100%)':'none';
-    const sub=i===0?'100%':pct(v[i],v[i-1])+' da etapa anterior';
-    const inner='<span class="nm">'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</span><span class="sh2"><i style="width:'+w0.toFixed(2)+'%;clip-path:'+cl+'"></i></span><span class="n">'+fmt(v[i])+'<small>'+sub+(i>1?' · '+pct(v[i],v[1])+' das levantadas':'')+'</small></span>';
-    return i===0?'<div class="tfr s0" style="cursor:default">'+inner+'</div>':'<button class="tfr s'+i+'" type="button" data-d="'+dd({top:1,step:s[2]})+'" aria-label="'+esc(s[0]+': '+fmt(v[i])+'. Ver na auditoria')+'">'+inner+'</button>'}).join('');
-  const wc=L.filter(p=>p.c).length;
-  $('tf-note').innerHTML=fmt(v[0]-v[1])+' linhas a mais na planilha são da mesma pessoa (duplicados). Das '+fmt(v[1])+' levantadas de mão, <b>'+fmt(wc)+'</b> têm card da live, '+fmt(L.filter(p=>p.origem===SEP).length)+' só têm card de outra origem e '+fmt(L.filter(p=>p.origem==='Planilha · sem card').length)+' não têm card no HubSpot desde 16/11. Receita das vendas deste funil: <b>'+brl(rev(L))+'</b>.';
-  const F=J.all.filter(p=>p.origem===ORIG[1]&&filt(p));
-  $('fora').innerHTML=F.length?'<table class="cmp"><tbody>'+[['Pessoas com card da live',F.length,{origem:ORIG[1]}],['Reunião agendada',F.filter(p=>reach(p,4)).length,{origem:ORIG[1],step:4}],['Reunião realizada',F.filter(p=>reach(p,5)).length,{origem:ORIG[1],step:5}],['Sinal',F.filter(p=>reach(p,6)).length,{origem:ORIG[1],step:6}],['Venda',F.filter(isSale).length,{origem:ORIG[1],step:7}]].map(x=>'<tr><td>'+x[0]+'</td><td>'+cnt(x[1],x[2])+'</td></tr>').join('')+'<tr><td><b>Receita</b></td><td><b>'+brl(rev(F))+'</b></td></tr></tbody></table>':'<p class="sub">Ninguém neste recorte.</p>'}
+const TF=[['Levantadas de mão','planilha, sem duplicados e sem testes'],['Oportunidades','pessoas com card da live no HubSpot'],['Reunião agendada','',4],['Reunião realizada','',5],['Sinal','inclui quem chegou a venda',6],['Venda','',7]];
+function topFunnel(){const L=lev(),B=base();const v=[L.length,B.length,...[4,5,6].map(s=>B.filter(p=>reach(p,s)).length),B.filter(isSale).length];const mx=Math.max(v[0],v[1]);
+  const W=v.map(x=>mx?100*x/mx:0);const fromP=B.filter(p=>p.origem===ORIG[0]).length;
+  $('tfun').innerHTML=TF.map((s,i)=>{const w0=W[i],w1=i<5?W[i+1]:W[i]*.92;const cl=w0&&w1<=w0?'polygon(0 0,100% 0,'+(50+50*w1/w0)+'% 100%,'+(50-50*w1/w0)+'% 100%)':'none';
+    const sub=i===0?'base: planilha':i===1?fmt(fromP)+' da planilha · '+fmt(v[1]-fromP)+' só no HubSpot':pct(v[i],v[i-1])+' da etapa anterior · '+pct(v[i],v[1])+' das oportunidades';
+    const d=i===0?{top:1}:i===1?{step:1}:{step:s[2]};
+    return '<button class="tfr s'+i+'" type="button" data-d="'+dd(d)+'" aria-label="'+esc(s[0]+': '+fmt(v[i])+'. Ver na auditoria')+'"><span class="nm">'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</span><span class="sh2"><i style="width:'+w0.toFixed(2)+'%;clip-path:'+cl+'"></i></span><span class="n">'+fmt(v[i])+'<small>'+sub+'</small></span></button>'}).join('');
+  $('tf-note').innerHTML='Levantadas de mão vêm da planilha; de Oportunidades em diante, só dados do HubSpot (cards da live). Por isso Oportunidades não é um recorte das levantadas: '+fmt(v[1]-fromP)+' pessoas têm card da live sem ter preenchido o formulário, e '+fmt(L.filter(p=>!p.c).length)+' levantadas não têm card da live. A taxa entre as duas primeiras etapas não é mostrada. Receita das vendas: <b>'+brl(rev(B))+'</b> ('+fmt(cads(B))+' cadeiras).'}
 function base(){return J.pessoas.filter(p=>(st.teste||!p.teste)&&(!st.origem||p.origem===st.origem)&&(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono))}
 function cnt(n,d){return n?`<button class="cnt" data-d="${dd(d)}">${fmt(n)}</button>`:'<span class="zero">0</span>'}
 function funTable(id,label,key,opts,rows,kf){const t=$(id);kf=kf||(p=>p[key]);
