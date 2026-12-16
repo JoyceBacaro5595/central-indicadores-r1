@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Xeque Mate · Painel RGV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE work: a sales funnel report the commercial team checks every cycle
+   IDEA the classic sales funnel, read left to right
+   PICTURE a horizontal funnel of five connected bands, height by volume, conversion chips on each joint, sales in green
+   COLOUR white ground, deep water blue header band, water blue marks, green for sales, gold for the active filter
+   TYPE Baloo 2 for titles and big figures + Nunito for text
+   LAYOUT laptop: blue band with title left and key figures right, sticky filter bar, buckets in one row, tables full width; phone: same order, five small buckets in one row */
+:root{color-scheme:light;
+  --bg:#FFFFFF; --paper:#FFFFFF; --band:#0E3A5B; --band-ink:#FFFFFF; --band-soft:#B9D6EA;
+  --ink:#14293B; --soft:#52697C; --line:#DCE6EE; --line2:#C5D5E2;
+  --metal:#C9D8E4; --metal-dark:#7F98AB; --rim:#5F7A8E;
+  --water:#2B8FD0; --water-hi:#7CC0EA; --gold:#F2A541; --good:#16946B; --bad:#C2453A;
+  --chip:#EAF3FA; --f1:#7CC0EA; --f2:#4FA6DD; --f3:#2B8FD0; --f4:#1A6FA8; --hover:#F3F8FC; --zebra:#FAFCFE;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --gutL:max(5vw,16px,env(safe-area-inset-left,0px)); --gutR:max(5vw,16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0D1823; --paper:#132433; --band:#0A2B45; --band-soft:#9FC4DE;
+  --ink:#E6F1F8; --soft:#A2BACB; --line:#223A4E; --line2:#2E4A61;
+  --metal:#2E475C; --metal-dark:#5B7890; --rim:#8EA9BD; --water:#4BA8E0; --water-hi:#2F7FB3; --gold:#F2B25C;
+  --good:#3FC294; --bad:#EE7A6E; --chip:#1C3346; --f1:#2F6E99; --f2:#3787BC; --f3:#4BA8E0; --f4:#7CC0EA; --hover:#18304A; --zebra:#112130}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0D1823; --paper:#132433; --band:#0A2B45; --band-soft:#9FC4DE;
+  --ink:#E6F1F8; --soft:#A2BACB; --line:#223A4E; --line2:#2E4A61;
+  --metal:#2E475C; --metal-dark:#5B7890; --rim:#8EA9BD; --water:#4BA8E0; --water-hi:#2F7FB3; --gold:#F2B25C;
+  --good:#3FC294; --bad:#EE7A6E; --chip:#1C3346; --f1:#2F6E99; --f2:#3787BC; --f3:#4BA8E0; --f4:#7CC0EA; --hover:#18304A; --zebra:#112130}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,4.4vw,2.9rem);font-weight:800}
+h2{font-size:clamp(1.35rem,2.6vw,1.7rem);font-weight:800}
+p{margin:0;max-width:72ch}
+.soft{color:var(--soft)}
+.num{font-variant-numeric:tabular-nums}
+.small{font-size:.88rem}
+.in{max-width:1240px;margin:0 auto;width:100%}
+.pad{padding-left:var(--gutL);padding-right:var(--gutR)}
+/* header band */
+.top{background:var(--band);color:var(--band-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,3.5vw,44px));padding-bottom:clamp(22px,3vw,36px)}
+.top .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px;align-items:end}
+.top .lead{color:var(--band-soft);font-size:1.05rem;margin-top:8px}
+.top .lead b{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-radius:16px;overflow:hidden}
+.kpi{background:rgba(255,255,255,.08);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,2.2vw,1.7rem);line-height:1.05;white-space:nowrap}
+.kpi .l{font-size:.85rem;color:var(--band-soft);font-weight:700}
+.stamp{color:var(--band-soft);font-size:.85rem;margin-top:10px}
+/* sticky filter bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctl label,.lbl{font-size:.82rem;font-weight:800;color:var(--soft)}
+select{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-radius:10px;padding:7px 30px 7px 10px;max-width:100%;min-height:40px;cursor:pointer}
+select:hover{border-color:var(--water)}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{font:inherit;font-weight:800;font-size:.92rem;border:0;background:transparent;color:var(--soft);padding:6px 12px;border-radius:8px;cursor:pointer;min-height:34px;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(10,30,50,.15)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:var(--water)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters:empty{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#2B1B00;font-weight:800;border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem;min-height:36px}
+.pill button{border:0;background:rgba(0,0,0,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-weight:800;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:clamp(28px,4vw,48px);padding-block:clamp(20px,3vw,32px) 56px}
+section{display:flex;flex-direction:column;gap:12px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px}
+.sechead p{font-size:.92rem}
+/* funnel (horizontal) */
+.funnel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:18px 0 14px}
+.fc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0 0 4px;border-radius:0}
+.fc+.fc{border-left:1px dashed var(--line)}
+.fc:hover{background:var(--hover)}
+.fc:hover .shape{filter:brightness(1.08)}
+.fh{font-weight:800;font-size:1rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;padding:0 6px}
+.fh .nm-s{display:none}
+.fsh{display:block;position:relative;width:100%;height:150px}
+.shape{position:absolute;inset:0}
+.cv{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;background:var(--paper);border:1.5px solid var(--line2);border-radius:12px;padding:4px 9px;box-shadow:0 2px 6px rgba(10,30,50,.12);line-height:1.1;white-space:nowrap}
+.cv b{font-family:var(--display);font-size:1.15rem;font-weight:800;color:var(--ink)}
+.cvl{font-size:.72rem;color:var(--soft);font-weight:700}
+.fn{font-family:var(--display);font-size:clamp(1.05rem,2.8vw,2rem);font-weight:800;line-height:1;margin-top:4px}
+.fc .hint{font-size:.82rem;color:var(--soft);line-height:1.3;padding:0 6px}
+.fc.sale .fn{color:var(--good)}
+.note{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--water);background:var(--chip);border-radius:4px 12px 12px 4px;padding:12px 16px;font-size:.95rem;margin-top:8px}
+.note .lnk{font:inherit;font-weight:800;background:none;border:0;padding:0;color:var(--water);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.howto{font-size:.88rem;color:var(--soft);text-align:center;margin:4px auto 0}
+/* tables */
+.tblwrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--paper)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.92rem}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:.82rem;font-weight:800;color:var(--soft);background:var(--paper);cursor:pointer;user-select:none;vertical-align:bottom;white-space:normal;line-height:1.2}
+#months th{cursor:default}
+th:hover{color:var(--ink)}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px;position:sticky;left:0;background:var(--paper);z-index:1}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:hover td{background:var(--hover)}
+tfoot td{font-weight:800;border-top:2px solid var(--line2);border-bottom:0;background:var(--chip)!important}
+td button.cnt{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline dotted var(--line2);text-underline-offset:4px;font-variant-numeric:tabular-nums}
+td button.cnt:hover{color:var(--water);text-decoration-color:var(--water)}
+td button.seglink{font:inherit;font-weight:800;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
+td button.seglink:hover{color:var(--water)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.rate-cell{display:inline-block;min-width:52px;border-radius:7px;padding:2px 6px;font-weight:800;text-align:center}
+.bar-i{display:inline-block;height:8px;border-radius:4px;background:var(--good);vertical-align:middle;margin-left:8px}
+td.barcell,#seg th:last-child,#months th:last-child,#seg tfoot td:last-child,#months tfoot td:last-child{text-align:left}
+#seg tfoot td:last-child,#months tfoot td:last-child{padding-left:16px}
+td.barcell .rate-cell{min-width:58px}
+td.barcell .bn{display:inline-block;min-width:44px;font-weight:800}
+.more{font:inherit;font-weight:800;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;min-height:40px}
+.more:hover{border-color:var(--water);color:var(--water)}
+/* losses */
+.losskpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--paper)}
+.lk .v{font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.05}
+.lk .l{font-size:.85rem;color:var(--soft);font-weight:700}
+.lk.red .v{color:var(--bad)}
+.lossgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.lcol h3{font-size:1.15rem;margin-bottom:8px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:7px 6px;border-radius:8px;cursor:pointer;border-bottom:1px solid var(--line)}
+.lrow:hover{background:var(--hover)}
+.lrow .t{font-weight:700;font-size:.93rem;line-height:1.3}
+.lrow .c{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap;font-size:.93rem}
+.lrow .c span{color:var(--soft);font-weight:700;margin-left:6px}
+.lrow .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.lrow .tr i{display:block;height:100%;background:var(--bad);opacity:.75;border-radius:3px}
+.lrow.cl .tr i{background:#8A5CC7}
+@media (max-width:700px){.losskpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.rule{padding:16px 20px 16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.rule h3{font-size:1.1rem}
+.rule p{font-size:.92rem;color:var(--soft)}
+.rule code{font-size:.84rem;background:var(--chip);color:var(--ink);border-radius:5px;padding:1px 5px}
+footer{border-top:1px solid var(--line);padding-block:18px 32px}
+/* drawer */
+[hidden]{display:none!important}
+.drawer{position:fixed;inset:0;background:rgba(8,22,36,.5);display:flex;justify-content:flex-end;z-index:30}
+.panel{background:var(--paper);width:min(1000px,100%);height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) 18px;box-shadow:-6px 0 24px rgba(0,0,0,.2)}
+.panel header{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.panel .x{font:inherit;font-weight:800;font-size:1.1rem;border:0;background:var(--chip);color:var(--ink);border-radius:10px;width:44px;height:44px;cursor:pointer;flex:none}
+.panel .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel input[type=search]{font:inherit;font-size:16px;border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink);flex:1;min-width:200px;min-height:40px}
+.panel .tblwrap{flex:1;overflow:auto}
+.panel th{position:sticky;top:0;z-index:2}
+.panel th:first-child{z-index:3}
+.panel td{font-size:.86rem}
+.panel td a{color:var(--water);font-weight:800}
+.loading{padding:40px 0;text-align:center;color:var(--soft);font-weight:700;grid-column:1/-1}
+@media (max-width:980px){.top .in{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}.rule{padding-right:0}}
+@media (max-width:700px){.fh .nm-l{display:none}.fh .nm-s{display:inline}.fh{font-size:.85rem;min-height:1.4em}.fsh{height:110px}.fc .hint{display:none}.cv{padding:2px 5px;border-radius:8px}.cv b{font-size:.82rem}.cvl{display:none}.funnel{padding:12px 0 10px}.lossgrid{grid-template-columns:minmax(0,1fr)}.bar{position:static}.howto{text-align:left}}
+@media (max-width:600px){table{font-size:13px}th,td{padding:7px 6px}th:first-child,td:first-child{min-width:130px}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .wide{grid-column:1/-1}.seg{display:flex}.seg button{flex:1;padding:6px 6px}select{width:100%}}
+@media (prefers-reduced-motion:no-preference){.water{transition:transform .5s ease}}
+
+/* responsive pass: container follows the screen, tables breathe */
+.in{max-width:min(1760px,100%)}
+.top .in{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}
+.funnel{max-width:1400px;margin-inline:auto;width:100%}
+th,td{padding:clamp(6px,.7vw,11px) clamp(6px,.8vw,14px)}
+#cities td:first-child{min-width:160px}
+#seg td:first-child,#seg th:first-child{min-width:clamp(180px,17vw,460px)}
+@media (max-width:1440px){#seg,#months{font-size:14px}#seg th,#seg td{padding-left:7px;padding-right:7px}}
+#seg td:first-child button.seglink{overflow-wrap:break-word}
+#seg th{min-width:64px}
+#seg th:nth-child(n+10){min-width:90px}
+#months td:first-child{white-space:nowrap}
+.sechead p{max-width:none}
+@media (max-width:1100px){.top .in{grid-template-columns:minmax(0,1fr)}#seg,#months{font-size:14px}#seg td:first-child,#seg th:first-child{width:240px;min-width:240px}}
+@media (max-width:700px){#seg td:first-child,#seg th:first-child{width:auto;min-width:140px;max-width:180px}#months td:first-child{white-space:normal}}
+/* table headers: centred and bold */
+table th,table th:first-child,#seg th:last-child,#months th:last-child{text-align:center;font-weight:800;color:var(--ink)}
+</style>
+<style>
+.nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.nav a{color:var(--band-soft);text-decoration:none;font-weight:800;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);font-size:.92rem}
+.nav a[aria-current="page"]{background:#fff;color:var(--band)}
+.cf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:18px}
+.cfs{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.cfs .h{font-weight:800;font-size:.9rem;color:var(--soft);min-height:2.6em}
+.cfs .b{background:var(--f2);border-radius:10px;height:110px;display:flex;align-items:flex-end}
+.cfs .b i{display:block;width:100%;background:var(--f4);border-radius:10px}
+.cfs.v .b i{background:var(--good)}
+.cfs .n{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1}
+.cfs .c{font-size:.85rem;color:var(--soft)}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:800;background:var(--chip);white-space:nowrap}
+.b-ren{background:#FFF3CD;color:#7a5600}.b-adi{background:#E8DAFF;color:#4b2a8a}.b-tra{background:#DFF3E8;color:#14633f}.b-can{background:#F8D7DA;color:#8a1c24}
+tr.ren td{background:color-mix(in srgb,#FFF3CD 45%,var(--paper))}tr.adi td{background:color-mix(in srgb,#E8DAFF 40%,var(--paper))}tr.can td{background:color-mix(in srgb,#F8D7DA 45%,var(--paper))}
+section{margin-block:28px}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left;white-space:normal}
+tfoot td{font-weight:800}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tools input,.tools select,.ctl select{font:inherit;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink)}
+.rules p{margin:.4em 0}
+@media (max-width:700px){.cf{--n:3!important}.cfs .b{height:70px}}
+</style>
+</head><body>
+<style>
+.cf{--n:8}
+.cfs{cursor:pointer;border:0;background:transparent;font:inherit;color:inherit;text-align:left;padding:6px;border-radius:12px}
+.cfs:hover{background:var(--hover)}
+.kpi:last-child:nth-child(odd){grid-column:1/-1}
+.zero{color:var(--soft);opacity:.55}
+th[data-k]::after{content:" ↕";opacity:.35;font-size:.8em}
+th[aria-sort="ascending"]::after{content:" ↑";opacity:1}
+th[aria-sort="descending"]::after{content:" ↓";opacity:1}
+tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
+tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
+.aud td a{color:var(--water);font-weight:800}
+.aud td.l{white-space:nowrap}.aud td.w{white-space:normal;min-width:260px}
+.dl{font:inherit;font-weight:800;border:1.5px solid var(--water);background:var(--paper);color:var(--water);border-radius:10px;padding:7px 14px;cursor:pointer;min-height:40px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px}
+</style>
+<header class="top pad">
+  <div class="in">
+    <div>
+      <nav class="nav" aria-label="Abas"><a href="/">Funil RGV</a><a href="/clube.html">Vendas Clube</a><a href="/live.html">Live Mesa Executiva</a><a href="/xeque.html" aria-current="page">Live Xeque Mate</a></nav>
+      <h1>Live · Xeque Mate</h1>
+      <p class="lead" id="headline">Carregando…</p>
+    </div>
+    <div><div class="kpis" id="kpis"></div><p class="stamp" id="stamp"></p></div>
+  </div>
+</header>
+<div class="bar pad">
+  <div class="in controls" role="region" aria-label="Filtros">
+    <div class="ctl"><label for="f-origem">Origem</label><select id="f-origem"></select></div>
+    <div class="ctl"><label for="f-fat">Faturamento mensal</label><select id="f-fat"></select></div>
+    <div class="ctl"><label for="f-func">Nº de funcionários</label><select id="f-func"></select></div>
+    <div class="ctl"><label for="f-dono">Vendedor do card</label><select id="f-dono"></select></div>
+    <label class="chk"><input type="checkbox" id="f-teste"> Incluir testes</label>
+    <div class="filters" id="pills"></div>
+  </div>
+</div>
+<main class="pad"><div class="in">
+<section><div class="sechead"><div><h2>Funil da live</h2><p class="soft">Uma pessoa por coluna. A pessoa conta numa etapa se o card da live dela está nessa etapa ou numa seguinte. Clique para ver as pessoas na auditoria.</p></div></div>
+  <div class="cf" id="funnel"></div></section>
+<section><div class="sechead"><div><h2>Funil por origem</h2><p class="soft">Os três grupos ficam separados: quem veio da planilha e tem card da live, quem veio da planilha e não tem, e quem só tem card da live (não está na planilha).</p></div></div>
+  <div class="tblwrap"><table id="t-origem" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
+<section><div class="sechead"><div><h2>Faixas de faturamento</h2><p class="soft">Resposta do formulário para quem está na planilha; campo "Faturamento mensal" do card para quem não está (a escala do card é diferente e aparece como linhas próprias).</p></div></div>
+  <div class="tblwrap"><table id="t-fat" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
+<section><div class="sechead"><div><h2>Quantidade de funcionários</h2><p class="soft">Mesma regra de fonte do faturamento.</p></div></div>
+  <div class="tblwrap"><table id="t-func" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
+<section><div class="sechead"><div><h2>Por vendedor</h2><p class="soft">Proprietário do card da live considerado.</p></div></div>
+  <div class="tblwrap"><table id="t-dono" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
+<section id="aud"><div class="sechead"><div><h2>Auditoria: pessoas</h2><p class="soft">Uma linha por pessoa (linhas da planilha e cards juntados por e-mail ou telefone). Venda em verde, perdido em vermelho.</p></div><button class="dl" id="csv-p">Baixar CSV</button></div>
+  <div class="tools"><input type="search" id="q" placeholder="Buscar por nome, e-mail, telefone, ID…" aria-label="Buscar"><div class="filters" id="drill"></div><span class="small soft" id="p-msg"></span></div>
+  <div class="tblwrap aud"><table id="t-p"><thead><tr>
+  <th data-k="origem">Origem</th><th class="l" data-k="nome">Nome</th><th class="l" data-k="email">E-mail</th><th class="l" data-k="tel">Telefone</th><th data-k="lead_data">Lead na planilha</th><th data-k="linhas">Linhas na planilha</th><th class="l" data-k="fat">Faturamento</th><th class="l" data-k="func">Funcionários</th><th data-k="card">Card considerado</th><th class="l" data-k="etapa">Etapa do card</th><th class="l" data-k="lvn">Chegou até</th><th data-k="valor">Valor da venda</th><th class="l" data-k="dono">Vendedor</th><th class="l">Cards da live</th><th class="l">Outros cards desde 16/11 (não contam)</th></tr></thead><tbody></tbody></table></div>
+  <div><button class="more" id="p-more" hidden>Mostrar todas</button></div></section>
+<section><div class="sechead"><div><h2>Auditoria: cards da live</h2><p class="soft">Todos os cards considerados da live (nome com "Xeque Mate", "Cheque Mate", "Live Tributário/a", criados de 16/11 a 26/11) e a pessoa a que cada um foi ligado.</p></div><button class="dl" id="csv-c">Baixar CSV</button></div>
+  <div class="tblwrap aud"><table id="t-c"><thead><tr><th>ID HubSpot</th><th class="l">Nome do card</th><th>Criado em</th><th class="l">Pipeline</th><th class="l">Etapa atual</th><th class="l">Chegou até</th><th>Valor</th><th class="l">Vendedor</th><th class="l">Origem da pessoa</th><th>Usado no funil</th></tr></thead><tbody></tbody></table></div></section>
+<section class="rules"><h2>Regras</h2>
+  <p><b>Base:</b> a planilha de leads do formulário "DE FRENTE COM RICARDO - XEQUE MATE" (176 linhas, 168 pessoas) mais os cards da live no HubSpot com nome contendo "Xeque Mate", "Cheque Mate", "Live Tributário" ou "Live Tributária", criados de 16/11 a 26/11. Ficam de fora o formulário "FUNIL XEQUE MATE / OUTRA" de dezembro e o perpétuo "Aula Xeque-Mate Tributário" (opção A, Joyce 16/12).</p>
+  <p><b>Pessoa:</b> linhas da planilha e cards são juntados pelo mesmo e-mail ou telefone (DDD + 8 últimos dígitos). Linhas "Duplicado" da planilha viram uma pessoa só. Testes ("teste") ficam fora, salvo com o filtro.</p>
+  <p><b>Card considerado:</b> se a pessoa tem mais de um card da live, vale o mais avançado (venda primeiro). Os outros aparecem na auditoria. Cards de outras origens (perpétuo, RGV Processos, Mesa Executiva) aparecem só para conferência e não contam no funil.</p>
+  <p><b>Funil:</b> card em aberto conta pela etapa atual; card perdido conta até a última etapa em que entrou. Pipelines Principal, RGV Processos (etapas equivalentes) e Boleto (Aprovado = Sinal; Contrato Assinado, Boleto Enviado e Ganho = venda).</p>
+  <p><b>Venda:</b> regra oficial RGV (Dinheiro Em Casa, Finalizando ou Ganho; no Boleto, a partir de Contrato Assinado). Valor = campo Valor do card.</p>
+  <p><b>Fonte:</b> planilha enviada pela Joyce em 16/12 e HubSpot na hora indicada no topo.</p></section>
+</div></main>
+<footer class="pad"><div class="in"><p class="small soft" id="foot"></p></div></footer>
+<script>
+const HS='https://app.hubspot.com/contacts/23586399/record/0-3/';
+const STEPS=[['Pessoas',null],['Com card da live',-1],['Em atendimento',1],['Agendamento',6],['DIAG. Agendado',8],['DIAG. Realizado',11],['Sinal',16],['Venda','v']];
+const ORIG=['Planilha · com card da live','Planilha · sem card da live','Fora da planilha · só card da live'];
+const FAT=['Não tenho faturamento','Menor que 100 mil por mês','100 mil a 200 mil por mês','200 mil a 499 mil por mês','500 mil a 999 mil por mês','1 milhão a 3 milhões por mês','3 milhões a 6 milhões por mês','Maior que 6 milhões por mês'];
+const FUNC=['Não tenho funcionários','1-9','10-20','21-50','51-100','100+'];
+let J,C,st={origem:'',fat:'',func:'',dono:'',teste:false,drill:null,q:'',all:false,sk:'origem',sd:1};
+const fmt=n=>n.toLocaleString('pt-BR');const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=(a,b)=>b?(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'-';
+const fd=s=>s?s.slice(0,10).split('-').reverse().join('/'):'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function reach(p,i){const s=STEPS[i][1];if(s===null)return true;const c=p.c;if(!c)return false;if(s===-1)return true;if(s==='v')return c.sale;return c.lv>=s}
+function stepName(p){let n=0;STEPS.forEach((s,i)=>{if(reach(p,i))n=i});return STEPS[n][0]}
+function order(vals,base){const o=base.slice();[...new Set(vals)].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
+function base(){return J.pessoas.filter(p=>(st.teste||!p.teste)&&(!st.origem||p.origem===st.origem)&&(!st.fat||p.fat===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono))}
+function cnt(n,d){return n?`<button class="cnt" data-d='${esc(JSON.stringify(d))}'>${fmt(n)}</button>`:'<span class="zero">0</span>'}
+function funTable(id,label,key,opts,rows){const t=document.getElementById(id);
+  t.tHead.innerHTML='<tr><th>'+label+'</th>'+STEPS.map(s=>'<th>'+s[0]+'</th>').join('')+'<th>Receita</th><th>Pessoa → venda</th></tr>';
+  const line=(name,rs,dr)=>{const c=STEPS.map((s,i)=>rs.filter(p=>reach(p,i)).length);const rec=rs.filter(p=>p.c&&p.c.sale).reduce((a,p)=>a+p.c.valor,0);
+    return '<tr><td>'+esc(name)+'</td>'+c.map((n,i)=>'<td data-v="'+n+'">'+cnt(n,Object.assign({},dr,{step:i}))+'</td>').join('')+'<td data-v="'+rec+'">'+brl(rec)+'</td><td data-v="'+(c[0]?c[7]/c[0]:0)+'">'+pct(c[7],c[0])+'</td></tr>'};
+  t.tBodies[0].innerHTML=opts.filter(o=>rows.some(p=>p[key]===o)||key!=='dono').map(o=>line(o,rows.filter(p=>p[key]===o),{[key]:o})).join('');
+  t.tFoot.innerHTML=line('Total',rows,{})}
+function render(){const rows=base();const c=STEPS.map((s,i)=>rows.filter(p=>reach(p,i)).length);const rec=rows.filter(p=>p.c&&p.c.sale).reduce((a,p)=>a+p.c.valor,0);
+  document.getElementById('kpis').innerHTML=[[fmt(c[0]),'Pessoas'],[fmt(c[1]),'Com card da live'],[fmt(c[5]),'DIAG. realizados'],[fmt(c[7]),'Vendas'],[brl(rec),'Receita'],[pct(c[7],c[1]),'Card → venda'],[pct(c[7],c[0]),'Pessoa → venda']].map(k=>'<div class="kpi"><span class="v num">'+k[0]+'</span><span class="l">'+k[1]+'</span></div>').join('');
+  document.getElementById('headline').innerHTML='<b>'+fmt(c[0])+'</b> pessoas, <b>'+fmt(c[1])+'</b> com card da live e <b>'+fmt(c[7])+'</b> vendas ('+brl(rec)+').';
+  const mx=Math.max(c[0],1);
+  document.getElementById('funnel').innerHTML=STEPS.map((s,i)=>'<button class="cfs'+(i===7?' v':'')+'" data-d=\'{"step":'+i+'}\'><span class="h">'+s[0]+'</span><span class="b"><i style="height:'+(100*c[i]/mx)+'%"></i></span><span class="n num">'+fmt(c[i])+'</span><span class="c">'+(i?pct(c[i],c[i-1])+' da etapa anterior':'100%')+'</span></button>').join('');
+  funTable('t-origem','Origem','origem',ORIG,rows);
+  funTable('t-fat','Faturamento mensal','fat',order(J.pessoas.map(p=>p.fat),FAT),rows);
+  funTable('t-func','Nº de funcionários','func',order(J.pessoas.map(p=>p.func),FUNC),rows);
+  funTable('t-dono','Vendedor do card','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort((a,b)=>rows.filter(p=>p.dono===b).length-rows.filter(p=>p.dono===a).length),rows);
+  renderP(rows);renderC();pills()}
+function inDrill(p){const d=st.drill;if(!d)return true;if(d.step!=null&&!reach(p,d.step))return false;for(const k of ['origem','fat','func','dono'])if(d[k]!=null&&p[k]!==d[k])return false;return true}
+function listP(rows){const q=st.q.trim().toLowerCase();let L=rows.filter(inDrill).filter(p=>!q||[p.nome,p.email,p.tel,p.card,(p.cards||[]).join(' '),p.empresa].join(' ').toLowerCase().includes(q));
+  const k=st.sk,get=p=>k==='etapa'?(p.c?p.c.etapa:''):k==='valor'?(p.c&&p.c.sale?p.c.valor:0):k==='lvn'?(p.c?(p.c.sale?99:p.c.lv):-1):(p[k]??'');
+  return L.sort((a,b)=>{const x=get(a),y=get(b);return (x>y?1:x<y?-1:0)*st.sd})}
+function renderP(rows){const L=listP(rows),show=st.all?L:L.slice(0,150);window._P=L;
+  document.getElementById('t-p').tBodies[0].innerHTML=show.map(p=>{const c=p.c;return '<tr class="'+(c&&c.sale?'sale':c&&c.lost?'per':'')+'"><td>'+esc(p.origem)+(p.teste?' (teste)':'')+'</td><td class="l">'+esc(p.nome)+'</td><td class="l">'+esc(p.email)+'</td><td class="l">'+esc(p.tel)+'</td><td>'+fd(p.lead_data)+'</td><td>'+(p.linhas||'')+(p.dup?' (dup.)':'')+'</td><td class="l">'+esc(p.fat)+' <span class="soft small">('+p.fonte_faixa+')</span></td><td class="l">'+esc(p.func)+'</td><td>'+(c?'<a href="'+HS+c.id+'" target="_blank" rel="noopener">'+c.id+'</a>':'-')+'</td><td class="l">'+(c?esc(c.pipe==='Vendas Principal (RGV)'?c.etapa:c.pipe+' · '+c.etapa):'')+'</td><td class="l">'+stepName(p)+'</td><td>'+(c&&c.sale?brl(c.valor):'')+'</td><td class="l">'+esc(c?c.dono:'')+'</td><td class="l">'+p.cards.map(i=>'<a href="'+HS+i+'" target="_blank" rel="noopener">'+i+'</a>').join(', ')+'</td><td class="w">'+p.outros.map(o=>'<a href="'+HS+o.id+'" target="_blank" rel="noopener">'+o.id+'</a> '+esc(o.nome)+' ('+esc(o.etapa)+')').join('<br>')+'</td></tr>'}).join('');
+  document.getElementById('p-msg').textContent=fmt(L.length)+' pessoas na lista';document.getElementById('p-more').hidden=st.all||L.length<=150;
+  document.querySelectorAll('#t-p th').forEach(th=>th.removeAttribute('aria-sort'));const th=document.querySelector('#t-p th[data-k="'+st.sk+'"]');if(th)th.setAttribute('aria-sort',st.sd>0?'ascending':'descending')}
+function renderC(){const used=new Set(J.pessoas.map(p=>p.card));const own={};J.pessoas.forEach(p=>p.cards.forEach(i=>own[i]=p));
+  const L=Object.values(C).sort((a,b)=>a.criado<b.criado?-1:a.criado>b.criado?1:a.id<b.id?-1:1);window._C=L.map(c=>[c,own[c.id]]);
+  document.getElementById('t-c').tBodies[0].innerHTML=L.map(c=>{const p=own[c.id];return '<tr class="'+(c.sale?'sale':c.lost?'per':'')+'"><td><a href="'+HS+c.id+'" target="_blank" rel="noopener">'+c.id+'</a></td><td class="l">'+esc(c.nome)+'</td><td>'+fd(c.criado)+'</td><td class="l">'+esc(c.pipe)+'</td><td class="l">'+esc(c.etapa)+'</td><td class="l">'+(c.sale?'Venda':STEPS.slice(2,7).filter(s=>c.lv>=s[1]).map(s=>s[0]).pop()||'Com card da live')+'</td><td>'+(c.valor?brl(c.valor):'')+'</td><td class="l">'+esc(c.dono)+'</td><td class="l">'+esc(p?p.origem:'')+'</td><td>'+(used.has(c.id)?'Sim':'Não (card duplicado da mesma pessoa)')+'</td></tr>'}).join('')}
+function drillLabel(d){const x=[];if(d.step!=null)x.push(STEPS[d.step][0]);['origem','fat','func','dono'].forEach(k=>{if(d[k])x.push(d[k])});return x.join(' · ')}
+function pills(){const P=[];[['origem','Origem'],['fat','Faturamento'],['func','Funcionários'],['dono','Vendedor']].forEach(([k,l])=>{if(st[k])P.push('<span class="pill">'+l+': '+esc(st[k])+' <button data-x="'+k+'" aria-label="Limpar">×</button></span>')});
+  document.getElementById('pills').innerHTML=P.join('');document.getElementById('drill').innerHTML=st.drill?'<span class="pill">Mostrando: '+esc(drillLabel(st.drill))+' <button data-x="drill" aria-label="Limpar">×</button></span>':''}
+function sel(id,k,vals,all){const s=document.getElementById(id);s.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');s.onchange=()=>{st[k]=s.value;render()}}
+function dl(name,H,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const b=new Blob(['﻿'+[H.map(q).join(';')].concat(rows.map(r=>r.map(q).join(';'))).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+function sortAgg(th){const t=th.closest('table'),i=[...th.parentNode.children].indexOf(th),tb=t.tBodies[0];const d=th.getAttribute('aria-sort')==='descending'?1:-1;t.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',d>0?'ascending':'descending');
+  [...tb.rows].sort((a,b)=>{const x=a.cells[i],y=b.cells[i];const xv=x.dataset.v!=null?+x.dataset.v:x.textContent,yv=y.dataset.v!=null?+y.dataset.v:y.textContent;return (xv>yv?1:xv<yv?-1:0)*d}).forEach(r=>tb.appendChild(r))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){st.drill=JSON.parse(b.dataset.d);st.all=false;render();document.getElementById('aud').scrollIntoView({behavior:'smooth'});return}
+  const x=e.target.closest('[data-x]');if(x){const k=x.dataset.x;if(k==='drill')st.drill=null;else{st[k]='';document.getElementById('f-'+k).value=''}render();return}
+  const th=e.target.closest('th');if(th){if(th.closest('#t-p')){const k=th.dataset.k;if(!k)return;st.sd=st.sk===k?-st.sd:1;st.sk=k;renderP(base())}else if(th.closest('.mx'))sortAgg(th)}});
+document.getElementById('q').oninput=e=>{st.q=e.target.value;renderP(base())};
+document.getElementById('p-more').onclick=()=>{st.all=true;renderP(base())};
+document.getElementById('f-teste').onchange=e=>{st.teste=e.target.checked;render()};
+document.getElementById('csv-p').onclick=()=>dl('xeque-mate-pessoas.csv',['Origem','Teste','Nome','E-mail','Telefone','Lead na planilha','Linhas na planilha','Duplicado na planilha','Empresa','Faturamento','Funcionários','Fonte da faixa','UTM','Card considerado','Link','Pipeline','Etapa do card','Chegou até','Venda','Valor da venda','Vendedor','Cards da live','Outros cards desde 16/11'],window._P.map(p=>{const c=p.c;return [p.origem,p.teste?'sim':'',p.nome,p.email,p.tel,fd(p.lead_data),p.linhas,p.dup?'sim':'',p.empresa,p.fat,p.func,p.fonte_faixa,p.utm,c?c.id:'',c?HS+c.id:'',c?c.pipe:'',c?c.etapa:'',stepName(p),c&&c.sale?'sim':'',c&&c.sale?c.valor.toFixed(2).replace('.',','):'',c?c.dono:'',p.cards.join(' '),p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]}));
+document.getElementById('csv-c').onclick=()=>dl('xeque-mate-cards.csv',['ID HubSpot','Link','Nome do card','Criado em','Pipeline','Etapa atual','Venda','Valor','Vendedor','Origem da pessoa','Nome da pessoa'],window._C.map(([c,p])=>[c.id,HS+c.id,c.nome,fd(c.criado),c.pipe,c.etapa,c.sale?'sim':'',c.valor.toFixed(2).replace('.',','),c.dono,p?p.origem:'',p?p.nome:'']));
+fetch('/xeque.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;C=j.cards;J.pessoas.forEach(p=>{p.c=p.card?C[p.card]:null;p.dono=p.c?p.c.dono:'Sem card da live'});
+  sel('f-origem','origem',ORIG,'Todas');sel('f-fat','fat',order(J.pessoas.map(p=>p.fat),FAT).filter(v=>J.pessoas.some(p=>p.fat===v)),'Todas as faixas');
+  sel('f-func','func',order(J.pessoas.map(p=>p.func),FUNC).filter(v=>J.pessoas.some(p=>p.func===v)),'Todas');sel('f-dono','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort(),'Todos');
+  document.getElementById('stamp').textContent='Última atualização: '+J.gerado+' (Brasília)';
+  document.getElementById('foot').textContent='Fonte: planilha de leads da live (16/12) + HubSpot. '+J.pessoas.length+' pessoas, '+Object.keys(C).length+' cards.';render()});
+</script>
+</body></html>
