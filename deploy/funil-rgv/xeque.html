@@ -349,7 +349,7 @@ main{padding-top:4px}
 .tfr .nm small{display:block;font-weight:600;color:var(--soft);font-size:.76rem}
 .tfr .sh2{height:46px;display:flex;justify-content:center}
 .tfr .sh2 i{display:block;height:100%;background:var(--f3)}
-.tfr.s0 .sh2 i{background:var(--f1)}.tfr.s1 .sh2 i{background:var(--f2)}.tfr.s5 .sh2 i{background:var(--good)}
+.tfr.s0 .sh2 i{background:var(--f1)}.tfr.s1 .sh2 i{background:var(--f2)}.tfr.s4 .sh2 i{background:var(--good)}
 .tfr .n{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1;font-variant-numeric:tabular-nums}
 .tfr .n small{display:block;font-family:var(--body);font-size:.78rem;font-weight:700;color:var(--soft);margin-top:3px}
 .side{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -484,19 +484,19 @@ function orderFat(vals){return [...new Set(vals)].sort((a,b)=>{const x=fatKey(a)
 function order(vals,base){const o=base.slice();[...new Set(vals)].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
 const fatv=p=>p.fonte_faixa+'|'+p.fat;
 const isSale=p=>p.c&&p.c.sale;const rev=rs=>rs.filter(isSale).reduce((a,p)=>a+p.c.valor,0);const cads=rs=>rs.filter(isSale).reduce((a,p)=>a+p.c.cad,0);
-function isOpen(p){const c=p.c;return !!c&&!c.sale&&!c.lost&&c.lv<16}
+function isOpen(p){const c=p.c;return !!c&&!c.sale&&!c.lost}
 function filt(p){return (!st.origem||p.origem===st.origem)&&(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono)}
 function lev(){return J.all.filter(filt)}
-const TF=[['Levantadas de mão','planilha + cards fora dela, sem duplicados e sem testes'],['Oportunidades','pessoas com card da live no HubSpot'],['Reunião agendada','',4],['Reunião realizada','',5],['Sinal','inclui quem chegou a venda',6],['Venda','',7]];
-function topFunnel(){const L=lev(),B=base();const v=[L.length,B.length,...[4,5,6].map(s=>B.filter(p=>reach(p,s)).length),B.filter(isSale).length];const mx=v[0];
+const TF=[['Levantadas de mão','planilha + cards fora dela, sem duplicados e sem testes'],['Oportunidades','pessoas com card da live no HubSpot'],['Reunião agendada','',4],['Reunião realizada','',5],['Ganho','venda (Decisão e Contrato em diante)',7]];
+function topFunnel(){const L=lev(),B=base();const v=[L.length,B.length,...[4,5].map(s=>B.filter(p=>reach(p,s)).length),B.filter(isSale).length];const mx=v[0];
   const W=v.map(x=>mx?100*x/mx:0);const fromP=B.filter(p=>p.origem===ORIG[0]).length;
-  $('tfun').innerHTML=TF.map((s,i)=>{const w0=W[i],w1=i<5?W[i+1]:W[i]*.92;const cl=w0&&w1<=w0?'polygon(0 0,100% 0,'+(50+50*w1/w0)+'% 100%,'+(50-50*w1/w0)+'% 100%)':'none';
+  $('tfun').innerHTML=TF.map((s,i)=>{const w0=W[i],w1=i<TF.length-1?W[i+1]:W[i]*.92;const cl=w0&&w1<=w0?'polygon(0 0,100% 0,'+(50+50*w1/w0)+'% 100%,'+(50-50*w1/w0)+'% 100%)':'none';
     const nP=L.filter(p=>p.linhas>0).length;const sub=i===0?fmt(nP)+' da planilha · '+fmt(v[0]-nP)+' só no HubSpot':i===1?pct(v[1],v[0])+' das levantadas · '+fmt(fromP)+' da planilha, '+fmt(v[1]-fromP)+' só no HubSpot':pct(v[i],v[i-1])+' da etapa anterior · '+pct(v[i],v[0])+' das levantadas';
     const d=i===0?{top:1}:i===1?{step:1}:{step:s[2]};
     return '<button class="tfr s'+i+'" type="button" data-d="'+dd(d)+'" aria-label="'+esc(s[0]+': '+fmt(v[i])+'. Ver na auditoria')+'"><span class="nm">'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</span><span class="sh2"><i style="width:'+w0.toFixed(2)+'%;clip-path:'+cl+'"></i></span><span class="n">'+fmt(v[i])+'<small>'+sub+'</small></span></button>'}).join('');
-  const A=B.filter(isOpen);const E={};A.forEach(p=>{const e=p.c.pipe==='Vendas Principal (RGV)'?p.c.etapa:p.c.pipe+' · '+p.c.etapa;E[e]=(E[e]||0)+1});const vA=A.reduce((a,p)=>a+(p.c.valor||0),0);
+  const A=B.filter(isOpen);const E={};A.forEach(p=>{const e=p.c.pipe==='Vendas Principal (RGV)'?p.c.etapa:p.c.pipe+' · '+p.c.etapa;E[e]=(E[e]||0)+1});const vA=A.reduce((a,p)=>a+(p.c.valor||0),0);const nS=A.filter(p=>p.c.lv>=16).length;
   $('aberto').innerHTML='<button class="tfr" type="button" style="display:block;padding:4px 0" data-d="'+dd({open:1})+'" aria-label="Ver as '+A.length+' oportunidades em aberto na auditoria"><span class="hk" style="padding:0"><span class="v" style="color:var(--water)">'+fmt(A.length)+'</span><span class="s">'+pct(A.length,v[1])+' das '+fmt(v[1])+' oportunidades</span></span></button>'+
-    '<p class="fnote">Cards da live em qualquer etapa do funil que ainda não estão em Sinal, Venda nem Perdido. Clique no número para ver as pessoas.</p>'+
+    '<button class="tfr" type="button" style="display:block;padding:2px 0;text-align:left" data-d="'+dd({open:1,step:6})+'" aria-label="Ver as '+nS+' pessoas em Sinal"><span class="s" style="font-weight:700">Em Sinal: <b style="color:var(--good)">'+fmt(nS)+'</b> '+(nS===1?'pessoa':'pessoas')+' · '+pct(nS,A.length)+' das em aberto</span></button>'+'<p class="fnote">Cards da live em qualquer etapa do funil que ainda não viraram Ganho nem Perdido, incluindo quem está em Sinal. Clique nos números para ver as pessoas.</p>'+
     (A.length?'<table class="cmp"><thead><tr><th>Etapa atual</th><th>Pessoas</th></tr></thead><tbody>'+Object.entries(E).sort((a,b)=>b[1]-a[1]).map(([e,n])=>'<tr><td>'+esc(e)+'</td><td>'+fmt(n)+'</td></tr>').join('')+'</tbody></table>':'')+
     (vA?'<p class="fnote">Soma do campo Valor desses cards: <b>'+brl(vA)+'</b> (valor em negociação, não é receita).</p>':'');
   $('tf-note').innerHTML='Levantadas de mão = pessoas da planilha do formulário mais pessoas com card da live que não estão na planilha, contadas uma vez só (e-mail ou telefone) e sem testes. De Oportunidades em diante, só dados do HubSpot. Das levantadas, '+fmt(L.filter(p=>!p.c).length)+' não têm card da live ('+fmt(L.filter(p=>p.origem===SEP).length)+' só com card de outra origem e '+fmt(L.filter(p=>p.origem==='Planilha · sem card').length)+' sem card no HubSpot). Receita das vendas: <b>'+brl(rev(B))+'</b> ('+fmt(cads(B))+' cadeiras).'}
