@@ -241,8 +241,7 @@ tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
   </div>
 </div>
 <main class="pad"><div class="in">
-<section><div class="sechead"><div><h2>Funil de vendas</h2><p class="soft">Quantos negócios estão em cada etapa ou numa etapa seguinte. Clique numa etapa para ver os negócios na lista de auditoria.</p></div></div>
-  <div class="cf" id="funnel"></div></section>
+<div id="funnels"></div>
 <section><div class="sechead"><div><h2>Etapa atual</h2><p class="soft">Onde cada negócio está agora no pipeline Vendas Principal (RGV).</p></div></div>
   <div class="tblwrap"><table id="t-et" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
 <section><div class="sechead"><div><h2>Faixas de faturamento</h2><p class="soft">Campo "Faturamento mensal" do negócio. Cada número abre os negócios na lista abaixo.</p></div></div>
@@ -261,8 +260,8 @@ tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
 <section class="rules"><h2>Regras</h2>
   <p><b>Base:</b> todos os negócios do HubSpot cujo nome termina em "LIVE - MESA EXECUTIVA". Hoje estão todos no pipeline Vendas Principal (RGV). Sem filtro de ciclo: a live é um evento só.</p>
   <p><b>Funil:</b> um negócio em aberto conta numa etapa só se a etapa atual dele é essa ou uma seguinte. Quem passou por uma etapa e voltou para uma anterior não conta nela (regra da Joyce, 15/12). Em atendimento = saiu de MQL (Ligar Agora, dias de contato e seguintes). Agendamento = Em Qualificação, Em Agendamento ou seguintes. Perdidos contam até a última etapa em que entraram (datas "Date entered" do HubSpot).</p>
-  <p><b>RGV Processos:</b> negócios da live que foram movidos para o pipeline RGV Processos contam como Leads e aparecem na etapa atual como "RGV Processos · etapa", mas não avançam no funil do Vendas Principal. Use o filtro Pipeline para ver só um deles.</p>
-  <p><b>Venda:</b> regra oficial RGV: Dinheiro Em Casa, Finalizando ou Ganho no pipeline Principal. Negócio que voltou de uma dessas etapas não conta.</p>
+  <p><b>Pipelines:</b> cada pipeline tem o seu funil (regra da Joyce, 16/12). Os negócios da live movidos para o RGV Processos saem do funil do Vendas Principal e entram no funil do RGV Processos, que usa as etapas equivalentes (o Processos não tem Ligar Agora nem Em Agendamento). Cartões e tabelas somam os dois; use o filtro Pipeline para ver só um.</p>
+  <p><b>Venda:</b> regra oficial RGV: Dinheiro Em Casa, Finalizando ou Ganho (nos dois pipelines). Negócio que voltou de uma dessas etapas não conta.</p>
   <p><b>Faixas:</b> campos oficiais "Faturamento mensal" (faturamento_mensal_oficial) e "Número de funcionários" (numero_de_funcionarios_oficial), preenchidos em 100% dos negócios. Os campos de SDR e Closer estão quase todos vazios e não foram usados.</p>
   <p><b>Limitação:</b> a etapa "Ligar Agora" não tem data de entrada no HubSpot; um negócio perdido que só passou por ela aparece como "Leads".</p>
   <p><b>Auditoria:</b> cada ID abre o negócio no HubSpot. O CSV baixa exatamente a lista filtrada.</p></section>
@@ -280,7 +279,7 @@ const fd=s=>s?s.split('-').reverse().join('/'):'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lvl(r){ // furthest funnel index reached
   // em aberto: vale só a etapa atual (quem voltou para etapa anterior não conta); perdido: última etapa em que entrou
-  if(r.etapa_id!=='1089131938')return Math.max(r.idx,0);
+  if(!r.lost)return Math.max(r.idx,0);
   let m=0;for(const k in r.dt){if(k in DIDX)m=Math.max(m,DIDX[k])}
   return m}
 function stepOf(r){let s=0;STEPS.forEach(([n,t],i)=>{if(i<6&&r.lv>=t)s=i});if(r.sale)s=6;return s}
@@ -292,7 +291,7 @@ function funTable(id,label,key,opts,rows){
   const t=document.getElementById(id);
   t.tHead.innerHTML='<tr><th>'+label+'</th>'+STEPS.map(s=>'<th>'+s[0]+'</th>').join('')+'<th>% do total</th><th>Lead → DIAG. Agendado</th><th>Perdidos</th></tr>';
   const tot=rows.length;
-  const line=(name,rs,dr)=>{const c=STEPS.map((s,i)=>rs.filter(r=>reach(r,i)).length);const per=rs.filter(r=>r.etapa_id==='1089131938').length;
+  const line=(name,rs,dr)=>{const c=STEPS.map((s,i)=>rs.filter(r=>reach(r,i)).length);const per=rs.filter(r=>r.lost).length;
     return '<tr><td>'+esc(name)+'</td>'+c.map((n,i)=>'<td data-v="'+n+'">'+cnt(n,Object.assign({},dr,{step:i}))+'</td>').join('')+'<td data-v="'+(tot?c[0]/tot:0)+'">'+pct(c[0],tot)+'</td><td data-v="'+(c[0]?c[3]/c[0]:0)+'">'+pct(c[3],c[0])+'</td><td data-v="'+per+'">'+cnt(per,Object.assign({},dr,{lost:1}))+'</td></tr>'};
   t.tBodies[0].innerHTML=opts.map(o=>line(o,rows.filter(r=>r[key]===o),{[key]:o})).join('');
   t.tFoot.innerHTML=line('Total',rows,{}).replace('<tr>','<tr>');
@@ -300,16 +299,18 @@ function funTable(id,label,key,opts,rows){
 function render(){
   const rows=base();
   // kpis
-  const n=rows.length,c=STEPS.map((s,i)=>rows.filter(r=>reach(r,i)).length),per=rows.filter(r=>r.etapa_id==='1089131938').length;
-  document.getElementById('kpis').innerHTML=[[fmt(n),'Negócios (leads)'],[fmt(c[3]),'DIAG. agendados'],[fmt(c[4]),'DIAG. realizados'],[fmt(c[6]),'Vendas'],[fmt(per),'Perdidos'],[fmt(rows.filter(r=>r.pipe&&r.pipe!=='Vendas Principal (RGV)').length),'Movidos p/ RGV Processos'],[pct(c[3],n),'Lead → DIAG. Agendado']].map(k=>'<div class="kpi"><span class="v num">'+k[0]+'</span><span class="l">'+k[1]+'</span></div>').join('');
+  const n=rows.length,c=STEPS.map((s,i)=>rows.filter(r=>reach(r,i)).length),per=rows.filter(r=>r.lost).length;
+  document.getElementById('kpis').innerHTML=[[fmt(n),'Negócios (leads)'],[fmt(c[3]),'DIAG. agendados'],[fmt(c[4]),'DIAG. realizados'],[fmt(c[6]),'Vendas'],[fmt(per),'Perdidos'],[fmt(rows.filter(r=>r.pipe&&r.pipe!=='Vendas Principal (RGV)').length),'No RGV Processos'],[pct(c[3],n),'Lead → DIAG. Agendado']].map(k=>'<div class="kpi"><span class="v num">'+k[0]+'</span><span class="l">'+k[1]+'</span></div>').join('');
   document.getElementById('headline').innerHTML='<b>'+fmt(n)+'</b> negócios da live, <b>'+fmt(c[3])+'</b> com diagnóstico agendado e <b>'+fmt(c[6])+'</b> vendas até agora.';
-  // funnel
-  const mx=Math.max(c[0],1);
-  document.getElementById('funnel').innerHTML=STEPS.map((s,i)=>'<button class="cfs'+(i===6?' v':'')+(st.drill&&st.drill.step===i&&Object.keys(st.drill).length===1?' on':'')+'" data-d=\'{"step":'+i+'}\'><span class="h">'+s[0]+'</span><span class="b"><i style="height:'+(100*c[i]/mx)+'%"></i></span><span class="n num">'+fmt(c[i])+'</span><span class="c">'+(i?pct(c[i],c[i-1])+' da etapa anterior':'100%')+'</span></button>').join('');
+  // funis: um por pipeline
+  const PIPES=[...new Set(rows.map(r=>r.pipe))].sort((a,b)=>a==='Vendas Principal (RGV)'?-1:b==='Vendas Principal (RGV)'?1:a.localeCompare(b));
+  document.getElementById('funnels').innerHTML=PIPES.map(pp=>{const rs=rows.filter(r=>r.pipe===pp);const cc=STEPS.map((s,i)=>rs.filter(r=>reach(r,i)).length);const mx=Math.max(cc[0],1);const lost=rs.filter(r=>r.lost).length;
+    return '<section><div class="sechead"><div><h2>Funil de vendas · '+esc(pp)+'</h2><p class="soft">'+fmt(rs.length)+' negócios neste pipeline, '+fmt(lost)+' perdidos. Conta quem está na etapa ou numa seguinte. Clique numa etapa para ver os negócios na lista de auditoria.</p></div></div><div class="cf">'+
+    STEPS.map((s,i)=>'<button class="cfs'+(i===6?' v':'')+'" data-d=\'{"step":'+i+',"pipe":"'+esc(pp)+'"}\'><span class="h">'+s[0]+'</span><span class="b"><i style="height:'+(100*cc[i]/mx)+'%"></i></span><span class="n num">'+fmt(cc[i])+'</span><span class="c">'+(i?pct(cc[i],cc[i-1])+' da etapa anterior':'100%')+'</span></button>').join('')+'</div></section>'}).join('');
   // etapa atual
-  const et=document.getElementById('t-et');const ets=[...new Set(rows.map(r=>r.etapa_id))].sort((a,b)=>{const ia=J.order.indexOf(a),ib=J.order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
+  const et=document.getElementById('t-et');const ets=[...new Set(rows.map(r=>r.etapa_id))].sort((a,b)=>{const ra=rows.find(r=>r.etapa_id===a),rb=rows.find(r=>r.etapa_id===b);const k=r=>(r.pipe==='Vendas Principal (RGV)'?0:1)*1000+(r.lost?99:Math.max(r.idx,0));return k(ra)-k(rb)});
   et.tHead.innerHTML='<tr><th data-k>Etapa</th><th data-k>Negócios</th><th data-k>%</th></tr>';
-  et.tBodies[0].innerHTML=ets.map(e=>{const rs=rows.filter(r=>r.etapa_id===e);return '<tr'+(e==='1089131938'?' class="per"':'')+'><td>'+esc(rs[0].etapa)+'</td><td data-v="'+rs.length+'">'+cnt(rs.length,{etapa:e})+'</td><td data-v="'+rs.length+'">'+pct(rs.length,n)+'</td></tr>'}).join('');
+  et.tBodies[0].innerHTML=ets.map(e=>{const rs=rows.filter(r=>r.etapa_id===e);return '<tr'+(rows.find(r=>r.etapa_id===e).lost?' class="per"':'')+'><td>'+esc(rs[0].etapa)+'</td><td data-v="'+rs.length+'">'+cnt(rs.length,{etapa:e})+'</td><td data-v="'+rs.length+'">'+pct(rs.length,n)+'</td></tr>'}).join('');
   et.tFoot.innerHTML='<tr><td>Total</td><td>'+fmt(n)+'</td><td>100%</td></tr>';
   funTable('t-fat','Faturamento mensal','fat',order(J.rows.map(r=>r.fat),FAT),rows);
   funTable('t-func','Nº de funcionários','func',order(J.rows.map(r=>r.func),FUNC),rows);
@@ -322,19 +323,19 @@ function render(){
   renderList(rows);pills();
 }
 function inDrill(r){const d=st.drill;if(!d)return true;
-  if(d.step!=null&&!reach(r,d.step))return false;if(d.lost&&r.etapa_id!=='1089131938')return false;
-  for(const k of ['fat','func','dono'])if(d[k]!=null&&r[k]!==d[k])return false;if(d.etapa&&r.etapa_id!==d.etapa)return false;return true}
+  if(d.step!=null&&!reach(r,d.step))return false;if(d.lost&&!r.lost)return false;
+  for(const k of ['fat','func','dono','pipe'])if(d[k]!=null&&r[k]!==d[k])return false;if(d.etapa&&r.etapa_id!==d.etapa)return false;return true}
 function listRows(rows){const q=st.q.trim().toLowerCase();let L=rows.filter(inDrill).filter(r=>!q||[r.id,r.nome,r.etapa,r.dono,r.fat,r.func].join(' ').toLowerCase().includes(q));
   const k=st.sk,get=r=>k==='lv'?r.lv:(k in DIDX||k==='PER')?(r.dt[k]||''):r[k];
   L.sort((a,b)=>{const x=get(a),y=get(b);return (x>y?1:x<y?-1:0)*st.sd});return L}
 function renderList(rows){const L=listRows(rows),show=st.all?L:L.slice(0,100);
-  document.getElementById('t-list').tBodies[0].innerHTML=show.map(r=>'<tr'+(r.etapa_id==='1089131938'?' class="per"':'')+'><td><a href="'+HS+r.id+'" target="_blank" rel="noopener">'+r.id+'</a></td><td>'+fd(r.criado)+'</td><td class="l">'+esc(r.etapa)+'</td><td class="l">'+STEPS[stepOf(r)][0]+'</td><td class="l">'+esc(r.fat)+'</td><td class="l">'+esc(r.func)+'</td><td class="l">'+esc(r.dono)+'</td><td>'+fd(r.dt.DAG)+'</td><td>'+fd(r.dt.DRE)+'</td><td>'+fd(r.dt.PER)+'</td><td class="l">'+esc(r.nome)+'</td></tr>').join('');
+  document.getElementById('t-list').tBodies[0].innerHTML=show.map(r=>'<tr'+(r.lost?' class="per"':'')+'><td><a href="'+HS+r.id+'" target="_blank" rel="noopener">'+r.id+'</a></td><td>'+fd(r.criado)+'</td><td class="l">'+esc(r.etapa)+'</td><td class="l">'+STEPS[stepOf(r)][0]+'</td><td class="l">'+esc(r.fat)+'</td><td class="l">'+esc(r.func)+'</td><td class="l">'+esc(r.dono)+'</td><td>'+fd(r.dt.DAG)+'</td><td>'+fd(r.dt.DRE)+'</td><td>'+fd(r.dt.PER)+'</td><td class="l">'+esc(r.nome)+'</td></tr>').join('');
   document.getElementById('l-msg').textContent=fmt(L.length)+' negócios na lista';
   document.getElementById('l-sub').textContent='Um negócio por linha, com o ID que abre o card no HubSpot. Perdidos em vermelho. Os filtros do topo e o número clicado valem aqui.';
   const m=document.getElementById('l-more');m.hidden=st.all||L.length<=100;
   document.querySelectorAll('#t-list th').forEach(th=>th.removeAttribute('aria-sort'));const th=document.querySelector('#t-list th[data-k="'+st.sk+'"]');if(th)th.setAttribute('aria-sort',st.sd>0?'ascending':'descending');
   window._L=L}
-function drillLabel(d){const p=[];if(d.step!=null)p.push('chegou em '+STEPS[d.step][0]);if(d.lost)p.push('Perdidos');if(d.etapa)p.push('etapa atual '+(J.rows.find(r=>r.etapa_id===d.etapa)||{}).etapa);if(d.fat)p.push(d.fat);if(d.func)p.push(d.func+' funcionários');if(d.dono)p.push(d.dono);return p.join(' · ')}
+function drillLabel(d){const p=[];if(d.step!=null)p.push('chegou em '+STEPS[d.step][0]);if(d.lost)p.push('Perdidos');if(d.etapa)p.push('etapa atual '+(J.rows.find(r=>r.etapa_id===d.etapa)||{}).etapa);if(d.fat)p.push(d.fat);if(d.func)p.push(d.func+' funcionários');if(d.dono)p.push(d.dono);if(d.pipe)p.push(d.pipe);return p.join(' · ')}
 function pills(){const P=[];[['fat','Faturamento'],['func','Funcionários'],['dono','Proprietário'],['pipe','Pipeline'],['dia','Criado em']].forEach(([k,l])=>{if(st[k])P.push('<span class="pill">'+l+': '+esc(k==='dia'?fd(st[k]):st[k])+' <button data-x="'+k+'" aria-label="Limpar">×</button></span>')});
   document.getElementById('pills').innerHTML=P.join('');
   document.getElementById('drill').innerHTML=st.drill?'<span class="pill">Mostrando: '+esc(drillLabel(st.drill))+' <button data-x="drill" aria-label="Limpar">×</button></span>':''}
@@ -353,7 +354,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)
 document.getElementById('q').oninput=e=>{st.q=e.target.value;renderList(base())};
 document.getElementById('l-more').onclick=()=>{st.all=true;renderList(base())};
 document.getElementById('csv').onclick=csv;
-fetch('/api/live').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/live.json',{cache:'no-store'}).then(r=>r.json())).then(j=>{J=j;J.rows.forEach(r=>{r.lv=lvl(r);r.sale=['1121488310','1089132034','1089131937'].includes(r.etapa_id)});
+fetch('/api/live').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/live.json',{cache:'no-store'}).then(r=>r.json())).then(j=>{J=j;J.rows.forEach(r=>{r.lv=lvl(r);r.sale=!r.lost&&r.idx>=17;r.pipe=r.pipe||'Vendas Principal (RGV)'});
   sel('f-fat','fat',order(J.rows.map(r=>r.fat),FAT).filter(v=>J.rows.some(r=>r.fat===v)),'Todas as faixas');
   sel('f-func','func',order(J.rows.map(r=>r.func),FUNC).filter(v=>J.rows.some(r=>r.func===v)),'Todas');
   sel('f-dono','dono',[...new Set(J.rows.map(r=>r.dono))].sort(),'Todos');

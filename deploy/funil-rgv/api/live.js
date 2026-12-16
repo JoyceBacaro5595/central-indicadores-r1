@@ -3,7 +3,9 @@
 const SUFIXO = "LIVE - MESA EXECUTIVA";
 const ORDER = ['1089131932','1386314639','1089131933','1089131934','1089131935','1089131936','1089186215','1320560225','1089186216','1089186217','1089186218','1089131958','1089131959','1089131960','1089131961','1089132032','1089132033','1121488310','1089132034','1089131937'];
 const DATES = {'1089131932':'MQL','1089131933':'C1','1089131936':'C4','1089186215':'QUAL','1320560225':'AGD','1089186216':'DAG','1089131958':'DRE','1089132033':'SIN','1121488310':'DEC','1089131937':'GAN','1089131938':'PER'};
-const PROPS = ['dealname','dealstage','pipeline','createdate','hubspot_owner_id','faturamento_mensal_oficial','numero_de_funcionarios_oficial','amount','closed_lost_reason',...Object.keys(DATES).map(s=>'hs_v2_date_entered_'+s)];
+const PMAP = {'1111643924':0,'1111643925':2,'1111643926':3,'1111643927':4,'1111643928':5,'1111643929':6,'1111643930':8,'1111643938':9,'1111643939':10,'1111643940':11,'1111643941':12,'1111643942':13,'1111643943':14,'1111643944':15,'1111643945':16,'1166508330':17,'1111643946':18,'1111643947':19};
+const PDATES = {'1111643924':'MQL','1111643925':'C1','1111643929':'QUAL','1111643930':'DAG','1111643940':'DRE','1111643945':'SIN','1111643948':'PER'};
+const PROPS = ['dealname','dealstage','pipeline','createdate','hubspot_owner_id','faturamento_mensal_oficial','numero_de_funcionarios_oficial','amount','closed_lost_reason',...Object.keys(DATES).map(s=>'hs_v2_date_entered_'+s),...Object.keys(PDATES).map(s=>'hs_v2_date_entered_'+s)];
 const brt = t => new Date(new Date(t).getTime()-3*3600e3).toISOString();
 module.exports = async (req, res) => {
   const token = process.env.HUBSPOT_TOKEN;
@@ -31,10 +33,10 @@ module.exports = async (req, res) => {
         const p = d.properties; const nome = (p.dealname||'').trim();
         if (!nome.toUpperCase().endsWith(SUFIXO)) continue;
         const dt = {};
-        for (const [sid,key] of Object.entries(DATES)) { const v = p['hs_v2_date_entered_'+sid]; if (v) dt[key] = brt(v).slice(0,10); }
+        for (const [sid,key] of [...Object.entries(DATES),...Object.entries(PDATES)]) { const v = p['hs_v2_date_entered_'+sid]; if (v) { const x = brt(v).slice(0,10); if (!dt[key] || x < dt[key]) dt[key] = x; } }
         const st = p.dealstage||'';
         const pipe = pipeName[p.pipeline]||p.pipeline;
-        rows.push({id:d.id,nome,pipe,etapa:p.pipeline==='749390743'?(stageName[st]||st):pipe+' · '+(stageName[st]||st),etapa_id:st,idx:ORDER.indexOf(st),criado:brt(p.createdate).slice(0,10),
+        rows.push({id:d.id,nome,pipe,etapa:p.pipeline==='749390743'?(stageName[st]||st):pipe+' · '+(stageName[st]||st),etapa_id:st,idx:ORDER.includes(st)?ORDER.indexOf(st):(PMAP[st]??-1),lost:st==='1089131938'||st==='1111643948',criado:brt(p.createdate).slice(0,10),
           dono:p.hubspot_owner_id?(owner[p.hubspot_owner_id]||'ID '+p.hubspot_owner_id):'Sem proprietário',
           fat:p.faturamento_mensal_oficial||'Não informado',func:p.numero_de_funcionarios_oficial||'Não informado',
           valor:p.amount,perda:p.closed_lost_reason,pipeline:p.pipeline,dt});
