@@ -284,6 +284,11 @@ function lvl(r){ // furthest funnel index reached
   return m}
 function stepOf(r){let s=0;STEPS.forEach(([n,t],i)=>{if(i<6&&r.lv>=t)s=i});if(r.sale)s=6;return s}
 function reach(r,i){return i===6?r.sale:r.lv>=STEPS[i][1]}
+function fatNum(s){const m=s.match(/([\d.,]+)\s*(mil|milh)/i);if(!m)return null;return parseFloat(m[1].replace(/\./g,'').replace(',','.'))*(/milh/i.test(m[2])?1e6:1e3)}
+function fatKey(v){const s=String(v||'').toLowerCase();if(!s||/sem |não inform|nao inform|^-$/.test(s))return [1e15,1e15];if(/não tenho|nao tenho/.test(s))return [-1,-1];
+  const ns=[...s.matchAll(/([\d.,]+)\s*(milh\w*|mil)?/g)].map(m=>{const u=m[2]||(s.match(/(milh|mil)/)||[''])[0];return parseFloat(m[1].replace(/\./g,'').replace(',','.'))*(/milh/.test(u)?1e6:/mil/.test(u)?1e3:1)});
+  if(!ns.length)return [1e14,1e14];if(/menor|até|abaixo/.test(s))return [0,ns[0]];if(/maior|acima|mais de/.test(s))return [ns[0],1e13];return [ns[0],ns[1]!=null?ns[1]:ns[0]]}
+function orderFat(vals){return [...new Set(vals)].sort((a,b)=>{const x=fatKey(a),y=fatKey(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(String(b))})}
 function order(vals,base){const s=new Set(vals);const o=base.filter(x=>true);[...s].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
 function base(){return J.rows.filter(r=>(!st.fat||r.fat===st.fat)&&(!st.func||r.func===st.func)&&(!st.dono||r.dono===st.dono)&&(!st.dia||r.criado===st.dia)&&(!st.pipe||r.pipe===st.pipe))}
 function cnt(n,drill){return n?`<button class="cnt" data-d='${esc(JSON.stringify(drill))}'>${fmt(n)}</button>`:'<span class="zero">0</span>'}
@@ -312,11 +317,11 @@ function render(){
   et.tHead.innerHTML='<tr><th data-k>Etapa</th><th data-k>Negócios</th><th data-k>%</th></tr>';
   et.tBodies[0].innerHTML=ets.map(e=>{const rs=rows.filter(r=>r.etapa_id===e);return '<tr'+(rows.find(r=>r.etapa_id===e).lost?' class="per"':'')+'><td>'+esc(rs[0].etapa)+'</td><td data-v="'+rs.length+'">'+cnt(rs.length,{etapa:e})+'</td><td data-v="'+rs.length+'">'+pct(rs.length,n)+'</td></tr>'}).join('');
   et.tFoot.innerHTML='<tr><td>Total</td><td>'+fmt(n)+'</td><td>100%</td></tr>';
-  funTable('t-fat','Faturamento mensal','fat',order(J.rows.map(r=>r.fat),FAT),rows);
+  funTable('t-fat','Faturamento mensal','fat',orderFat(J.rows.map(r=>r.fat)),rows);
   funTable('t-func','Nº de funcionários','func',order(J.rows.map(r=>r.func),FUNC),rows);
   funTable('t-dono','Proprietário','dono',[...new Set(J.rows.map(r=>r.dono))].sort((a,b)=>rows.filter(r=>r.dono===b).length-rows.filter(r=>r.dono===a).length),rows);
   // cross
-  const fo=order(J.rows.map(r=>r.fat),FAT),uo=order(J.rows.map(r=>r.func),FUNC),x=document.getElementById('t-x');
+  const fo=orderFat(J.rows.map(r=>r.fat)),uo=order(J.rows.map(r=>r.func),FUNC),x=document.getElementById('t-x');
   x.tHead.innerHTML='<tr><th>Faturamento \\ Funcionários</th>'+uo.map(u=>'<th>'+esc(u)+'</th>').join('')+'<th>Total</th></tr>';
   x.tBodies[0].innerHTML=fo.map(f=>{const rf=rows.filter(r=>r.fat===f);return '<tr><td>'+esc(f)+'</td>'+uo.map(u=>{const k=rf.filter(r=>r.func===u).length;return '<td data-v="'+k+'">'+cnt(k,{fat:f,func:u})+'</td>'}).join('')+'<td data-v="'+rf.length+'"><b>'+cnt(rf.length,{fat:f})+'</b></td></tr>'}).join('');
   x.tFoot.innerHTML='<tr><td>Total</td>'+uo.map(u=>'<td>'+fmt(rows.filter(r=>r.func===u).length)+'</td>').join('')+'<td>'+fmt(n)+'</td></tr>';
@@ -355,7 +360,7 @@ document.getElementById('q').oninput=e=>{st.q=e.target.value;renderList(base())}
 document.getElementById('l-more').onclick=()=>{st.all=true;renderList(base())};
 document.getElementById('csv').onclick=csv;
 fetch('/api/live').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('/live.json',{cache:'no-store'}).then(r=>r.json())).then(j=>{J=j;J.rows.forEach(r=>{r.lv=lvl(r);r.sale=!r.lost&&r.idx>=17;r.pipe=r.pipe||'Vendas Principal (RGV)'});
-  sel('f-fat','fat',order(J.rows.map(r=>r.fat),FAT).filter(v=>J.rows.some(r=>r.fat===v)),'Todas as faixas');
+  sel('f-fat','fat',orderFat(J.rows.map(r=>r.fat)).filter(v=>J.rows.some(r=>r.fat===v)),'Todas as faixas');
   sel('f-func','func',order(J.rows.map(r=>r.func),FUNC).filter(v=>J.rows.some(r=>r.func===v)),'Todas');
   sel('f-dono','dono',[...new Set(J.rows.map(r=>r.dono))].sort(),'Todos');
   sel('f-pipe','pipe',[...new Set(J.rows.map(r=>r.pipe||'Vendas Principal (RGV)'))].sort(),'Todos');

@@ -281,6 +281,11 @@ const fd=s=>s?s.slice(0,10).split('-').reverse().join('/'):'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reach(p,i){const s=STEPS[i][1];if(s===null)return true;const c=p.c;if(!c)return false;if(s===-1)return true;if(s==='v')return c.sale;return c.lv>=s}
 function stepName(p){let n=0;STEPS.forEach((s,i)=>{if(reach(p,i))n=i});return STEPS[n][0]}
+function fatNum(s){const m=s.match(/([\d.,]+)\s*(mil|milh)/i);if(!m)return null;return parseFloat(m[1].replace(/\./g,'').replace(',','.'))*(/milh/i.test(m[2])?1e6:1e3)}
+function fatKey(v){const s=String(v||'').toLowerCase();if(!s||/sem |não inform|nao inform|^-$/.test(s))return [1e15,1e15];if(/não tenho|nao tenho/.test(s))return [-1,-1];
+  const ns=[...s.matchAll(/([\d.,]+)\s*(milh\w*|mil)?/g)].map(m=>{const u=m[2]||(s.match(/(milh|mil)/)||[''])[0];return parseFloat(m[1].replace(/\./g,'').replace(',','.'))*(/milh/.test(u)?1e6:/mil/.test(u)?1e3:1)});
+  if(!ns.length)return [1e14,1e14];if(/menor|até|abaixo/.test(s))return [0,ns[0]];if(/maior|acima|mais de/.test(s))return [ns[0],1e13];return [ns[0],ns[1]!=null?ns[1]:ns[0]]}
+function orderFat(vals){return [...new Set(vals)].sort((a,b)=>{const x=fatKey(a),y=fatKey(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(String(b))})}
 function order(vals,base){const o=base.slice();[...new Set(vals)].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
 function base(){return J.pessoas.filter(p=>(st.teste||!p.teste)&&(!st.origem||p.origem===st.origem)&&(!st.fat||p.fat===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono))}
 function cnt(n,d){return n?`<button class="cnt" data-d='${esc(JSON.stringify(d))}'>${fmt(n)}</button>`:'<span class="zero">0</span>'}
@@ -299,7 +304,7 @@ function render(){const rows=base();const c=STEPS.map((s,i)=>rows.filter(p=>reac
   const S=rows.filter(p=>p.c&&p.c.sale).map(p=>p.c);const G={};S.forEach(c=>{const ls=c.li.length?c.li:[{nome:'Sem item de linha',qtd:0,valor:c.valor}];const seen=new Set();ls.forEach(l=>{const g=G[l.nome]=G[l.nome]||{v:0,q:0,r:0};if(!seen.has(l.nome)){g.v++;seen.add(l.nome)}g.q+=l.qtd;g.r+=l.valor})});
   const tl=document.getElementById('t-li');tl.tBodies[0].innerHTML=Object.entries(G).sort((a,b)=>b[1].q-a[1].q).map(([n,g])=>'<tr><td>'+esc(n)+'</td><td data-v="'+g.v+'">'+fmt(g.v)+'</td><td data-v="'+g.q+'">'+fmt(g.q)+'</td><td data-v="'+g.r+'">'+brl(g.r)+'</td><td data-v="'+(g.q?g.r/g.q:0)+'">'+(g.q?brl(g.r/g.q):'-')+'</td></tr>').join('');
   const tq=S.reduce((a,c)=>a+c.cad,0),tr=S.reduce((a,c)=>a+c.li.reduce((x,l)=>x+l.valor,0),0);tl.tFoot.innerHTML='<tr><td>Total</td><td>'+fmt(S.length)+'</td><td>'+fmt(tq)+'</td><td>'+brl(tr)+'</td><td>'+(tq?brl(tr/tq):'-')+'</td></tr>';
-  funTable('t-fat','Faturamento mensal','fat',order(J.pessoas.map(p=>p.fat),FAT),rows);
+  funTable('t-fat','Faturamento mensal','fat',orderFat(J.pessoas.map(p=>p.fat)),rows);
   funTable('t-func','Nº de funcionários','func',order(J.pessoas.map(p=>p.func),FUNC),rows);
   funTable('t-dono','Vendedor do card','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort((a,b)=>rows.filter(p=>p.dono===b).length-rows.filter(p=>p.dono===a).length),rows);
   renderP(rows);renderC();pills()}
@@ -330,7 +335,7 @@ document.getElementById('f-teste').onchange=e=>{st.teste=e.target.checked;render
 document.getElementById('csv-p').onclick=()=>dl('xeque-mate-pessoas.csv',['Origem','Teste','Nome','E-mail','Telefone','Lead na planilha','Linhas na planilha','Duplicado na planilha','Empresa','Faturamento','Funcionários','Fonte da faixa','UTM','Card considerado','Link','Pipeline','Etapa do card','Chegou até','Venda','Valor da venda','Cadeiras','Itens de linha','Vendedor','Cards da live','Outros cards desde 16/11'],window._P.map(p=>{const c=p.c;return [p.origem,p.teste?'sim':'',p.nome,p.email,p.tel,fd(p.lead_data),p.linhas,p.dup?'sim':'',p.empresa,p.fat,p.func,p.fonte_faixa,p.utm,c?c.id:'',c?HS+c.id:'',c?c.pipe:'',c?c.etapa:'',stepName(p),c&&c.sale?'sim':'',c&&c.sale?c.valor.toFixed(2).replace('.',','):'',c&&c.sale?c.cad:'',c?c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '):'',c?c.dono:'',p.cards.join(' '),p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]}));
 document.getElementById('csv-c').onclick=()=>dl('xeque-mate-cards.csv',['ID HubSpot','Link','Nome do card','Criado em','Pipeline','Etapa atual','Venda','Valor','Cadeiras','Itens de linha','Vendedor','Origem da pessoa','Nome da pessoa'],window._C.map(([c,p])=>[c.id,HS+c.id,c.nome,fd(c.criado),c.pipe,c.etapa,c.sale?'sim':'',c.valor.toFixed(2).replace('.',','),c.cad||'',c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '),c.dono,p?p.origem:'',p?p.nome:'']));
 fetch('/xeque.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;C=j.cards;J.pessoas.forEach(p=>{p.c=p.card?C[p.card]:null;p.dono=p.c?p.c.dono:'Sem card da live'});
-  sel('f-origem','origem',ORIG,'Todas');sel('f-fat','fat',order(J.pessoas.map(p=>p.fat),FAT).filter(v=>J.pessoas.some(p=>p.fat===v)),'Todas as faixas');
+  sel('f-origem','origem',ORIG,'Todas');sel('f-fat','fat',orderFat(J.pessoas.map(p=>p.fat)).filter(v=>J.pessoas.some(p=>p.fat===v)),'Todas as faixas');
   sel('f-func','func',order(J.pessoas.map(p=>p.func),FUNC).filter(v=>J.pessoas.some(p=>p.func===v)),'Todas');sel('f-dono','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort(),'Todos');
   document.getElementById('stamp').textContent='Última atualização: '+J.gerado+' (Brasília)';
   document.getElementById('foot').textContent='Fonte: planilha de leads da live (16/12) + HubSpot. '+J.pessoas.length+' pessoas, '+Object.keys(C).length+' cards.';render()});
