@@ -19,9 +19,9 @@ module.exports = async (req, res) => {
     throw new Error('hubspot_retry_exhausted');
   };
   try {
-    const stageName = {};
+    const stageName = {}, pipeName = {};
     const pipes = await api('/crm/v3/pipelines/deals');
-    for (const p of pipes.results) for (const s of p.stages) stageName[s.id] = s.label;
+    for (const p of pipes.results) { pipeName[p.id] = p.label; for (const s of p.stages) stageName[s.id] = s.label; }
     const owner = {};
     try { let after=''; do { const o = await api('/crm/v3/owners?limit=500'+(after?'&after='+after:'')); for (const x of o.results) owner[x.id]=[x.firstName,x.lastName].filter(Boolean).join(' ')||x.email||x.id; after=o.paging?.next?.after||''; } while(after); } catch { /* sem escopo de owners: mostra o ID */ }
     const rows = []; let after;
@@ -33,7 +33,8 @@ module.exports = async (req, res) => {
         const dt = {};
         for (const [sid,key] of Object.entries(DATES)) { const v = p['hs_v2_date_entered_'+sid]; if (v) dt[key] = brt(v).slice(0,10); }
         const st = p.dealstage||'';
-        rows.push({id:d.id,nome,etapa:stageName[st]||st,etapa_id:st,idx:ORDER.indexOf(st),criado:brt(p.createdate).slice(0,10),
+        const pipe = pipeName[p.pipeline]||p.pipeline;
+        rows.push({id:d.id,nome,pipe,etapa:p.pipeline==='749390743'?(stageName[st]||st):pipe+' · '+(stageName[st]||st),etapa_id:st,idx:ORDER.indexOf(st),criado:brt(p.createdate).slice(0,10),
           dono:p.hubspot_owner_id?(owner[p.hubspot_owner_id]||'ID '+p.hubspot_owner_id):'Sem proprietário',
           fat:p.faturamento_mensal_oficial||'Não informado',func:p.numero_de_funcionarios_oficial||'Não informado',
           valor:p.amount,perda:p.closed_lost_reason,pipeline:p.pipeline,dt});

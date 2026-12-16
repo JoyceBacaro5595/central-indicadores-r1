@@ -204,6 +204,7 @@ tfoot td{font-weight:800}
 </head><body>
 <style>
 .cf{--n:7}
+.kpi:last-child:nth-child(odd){grid-column:1/-1}
 .cfs{cursor:pointer;border:0;background:transparent;font:inherit;color:inherit;text-align:left;padding:6px;border-radius:12px}
 .cfs:hover{background:var(--hover)}
 .cfs.on{outline:3px solid var(--gold)}
@@ -234,6 +235,7 @@ tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
     <div class="ctl"><label for="f-fat">Faturamento mensal</label><select id="f-fat"></select></div>
     <div class="ctl"><label for="f-func">Nº de funcionários</label><select id="f-func"></select></div>
     <div class="ctl"><label for="f-dono">Proprietário</label><select id="f-dono"></select></div>
+    <div class="ctl"><label for="f-pipe">Pipeline</label><select id="f-pipe"></select></div>
     <div class="ctl"><label for="f-dia">Criado em</label><select id="f-dia"></select></div>
     <div class="filters" id="pills"></div>
   </div>
@@ -259,6 +261,7 @@ tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
 <section class="rules"><h2>Regras</h2>
   <p><b>Base:</b> todos os negócios do HubSpot cujo nome termina em "LIVE - MESA EXECUTIVA". Hoje estão todos no pipeline Vendas Principal (RGV). Sem filtro de ciclo: a live é um evento só.</p>
   <p><b>Funil:</b> um negócio em aberto conta numa etapa só se a etapa atual dele é essa ou uma seguinte. Quem passou por uma etapa e voltou para uma anterior não conta nela (regra da Joyce, 15/12). Em atendimento = saiu de MQL (Ligar Agora, dias de contato e seguintes). Agendamento = Em Qualificação, Em Agendamento ou seguintes. Perdidos contam até a última etapa em que entraram (datas "Date entered" do HubSpot).</p>
+  <p><b>RGV Processos:</b> negócios da live que foram movidos para o pipeline RGV Processos contam como Leads e aparecem na etapa atual como "RGV Processos · etapa", mas não avançam no funil do Vendas Principal. Use o filtro Pipeline para ver só um deles.</p>
   <p><b>Venda:</b> regra oficial RGV: Dinheiro Em Casa, Finalizando ou Ganho no pipeline Principal. Negócio que voltou de uma dessas etapas não conta.</p>
   <p><b>Faixas:</b> campos oficiais "Faturamento mensal" (faturamento_mensal_oficial) e "Número de funcionários" (numero_de_funcionarios_oficial), preenchidos em 100% dos negócios. Os campos de SDR e Closer estão quase todos vazios e não foram usados.</p>
   <p><b>Limitação:</b> a etapa "Ligar Agora" não tem data de entrada no HubSpot; um negócio perdido que só passou por ela aparece como "Leads".</p>
@@ -271,7 +274,7 @@ const STEPS=[['Leads',0],['Em atendimento',1],['Agendamento',6],['DIAG. Agendado
 const DIDX={MQL:0,C1:2,C4:5,QUAL:6,AGD:7,DAG:8,DRE:11,SIN:16,DEC:17,GAN:19};
 const FAT=['Menor que 100 mil por mês','100 mil a 200 mil por mês','200 mil a 499 mil por mês','500 mil a 999 mil por mês','1 milhão a 3 milhões por mês','3 milhões a 6 milhões por mês','Maior que 6 milhões por mês'];
 const FUNC=['Não tenho funcionários','Sou colaborador','1-9','10-20','21-50','51-100','100+'];
-let J,st={fat:'',func:'',dono:'',dia:'',drill:null,q:'',all:false,sk:'id',sd:1};
+let J,st={fat:'',func:'',dono:'',dia:'',pipe:'',drill:null,q:'',all:false,sk:'id',sd:1};
 const fmt=n=>n.toLocaleString('pt-BR');const pct=(a,b)=>b?(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'-';
 const fd=s=>s?s.split('-').reverse().join('/'):'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -283,7 +286,7 @@ function lvl(r){ // furthest funnel index reached
 function stepOf(r){let s=0;STEPS.forEach(([n,t],i)=>{if(i<6&&r.lv>=t)s=i});if(r.sale)s=6;return s}
 function reach(r,i){return i===6?r.sale:r.lv>=STEPS[i][1]}
 function order(vals,base){const s=new Set(vals);const o=base.filter(x=>true);[...s].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
-function base(){return J.rows.filter(r=>(!st.fat||r.fat===st.fat)&&(!st.func||r.func===st.func)&&(!st.dono||r.dono===st.dono)&&(!st.dia||r.criado===st.dia))}
+function base(){return J.rows.filter(r=>(!st.fat||r.fat===st.fat)&&(!st.func||r.func===st.func)&&(!st.dono||r.dono===st.dono)&&(!st.dia||r.criado===st.dia)&&(!st.pipe||r.pipe===st.pipe))}
 function cnt(n,drill){return n?`<button class="cnt" data-d='${esc(JSON.stringify(drill))}'>${fmt(n)}</button>`:'<span class="zero">0</span>'}
 function funTable(id,label,key,opts,rows){
   const t=document.getElementById(id);
@@ -298,7 +301,7 @@ function render(){
   const rows=base();
   // kpis
   const n=rows.length,c=STEPS.map((s,i)=>rows.filter(r=>reach(r,i)).length),per=rows.filter(r=>r.etapa_id==='1089131938').length;
-  document.getElementById('kpis').innerHTML=[[fmt(n),'Negócios (leads)'],[fmt(c[3]),'DIAG. agendados'],[fmt(c[4]),'DIAG. realizados'],[fmt(c[6]),'Vendas'],[fmt(per),'Perdidos'],[pct(c[3],n),'Lead → DIAG. Agendado']].map(k=>'<div class="kpi"><span class="v num">'+k[0]+'</span><span class="l">'+k[1]+'</span></div>').join('');
+  document.getElementById('kpis').innerHTML=[[fmt(n),'Negócios (leads)'],[fmt(c[3]),'DIAG. agendados'],[fmt(c[4]),'DIAG. realizados'],[fmt(c[6]),'Vendas'],[fmt(per),'Perdidos'],[fmt(rows.filter(r=>r.pipe&&r.pipe!=='Vendas Principal (RGV)').length),'Movidos p/ RGV Processos'],[pct(c[3],n),'Lead → DIAG. Agendado']].map(k=>'<div class="kpi"><span class="v num">'+k[0]+'</span><span class="l">'+k[1]+'</span></div>').join('');
   document.getElementById('headline').innerHTML='<b>'+fmt(n)+'</b> negócios da live, <b>'+fmt(c[3])+'</b> com diagnóstico agendado e <b>'+fmt(c[6])+'</b> vendas até agora.';
   // funnel
   const mx=Math.max(c[0],1);
@@ -332,7 +335,7 @@ function renderList(rows){const L=listRows(rows),show=st.all?L:L.slice(0,100);
   document.querySelectorAll('#t-list th').forEach(th=>th.removeAttribute('aria-sort'));const th=document.querySelector('#t-list th[data-k="'+st.sk+'"]');if(th)th.setAttribute('aria-sort',st.sd>0?'ascending':'descending');
   window._L=L}
 function drillLabel(d){const p=[];if(d.step!=null)p.push('chegou em '+STEPS[d.step][0]);if(d.lost)p.push('Perdidos');if(d.etapa)p.push('etapa atual '+(J.rows.find(r=>r.etapa_id===d.etapa)||{}).etapa);if(d.fat)p.push(d.fat);if(d.func)p.push(d.func+' funcionários');if(d.dono)p.push(d.dono);return p.join(' · ')}
-function pills(){const P=[];[['fat','Faturamento'],['func','Funcionários'],['dono','Proprietário'],['dia','Criado em']].forEach(([k,l])=>{if(st[k])P.push('<span class="pill">'+l+': '+esc(k==='dia'?fd(st[k]):st[k])+' <button data-x="'+k+'" aria-label="Limpar">×</button></span>')});
+function pills(){const P=[];[['fat','Faturamento'],['func','Funcionários'],['dono','Proprietário'],['pipe','Pipeline'],['dia','Criado em']].forEach(([k,l])=>{if(st[k])P.push('<span class="pill">'+l+': '+esc(k==='dia'?fd(st[k]):st[k])+' <button data-x="'+k+'" aria-label="Limpar">×</button></span>')});
   document.getElementById('pills').innerHTML=P.join('');
   document.getElementById('drill').innerHTML=st.drill?'<span class="pill">Mostrando: '+esc(drillLabel(st.drill))+' <button data-x="drill" aria-label="Limpar">×</button></span>':''}
 function sel(id,k,vals,all,lab){const s=document.getElementById(id);s.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab?lab(v):v)+'</option>').join('');s.onchange=()=>{st[k]=s.value;render()}}
@@ -354,6 +357,7 @@ fetch('/api/live').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('
   sel('f-fat','fat',order(J.rows.map(r=>r.fat),FAT).filter(v=>J.rows.some(r=>r.fat===v)),'Todas as faixas');
   sel('f-func','func',order(J.rows.map(r=>r.func),FUNC).filter(v=>J.rows.some(r=>r.func===v)),'Todas');
   sel('f-dono','dono',[...new Set(J.rows.map(r=>r.dono))].sort(),'Todos');
+  sel('f-pipe','pipe',[...new Set(J.rows.map(r=>r.pipe||'Vendas Principal (RGV)'))].sort(),'Todos');
   sel('f-dia','dia',[...new Set(J.rows.map(r=>r.criado))].sort(),'Todos os dias',fd);
   document.getElementById('stamp').textContent='Última atualização: '+J.gerado+' (Brasília)';
   document.getElementById('foot').textContent='Fonte: '+J.fonte+'. '+J.rows.length+' negócios.';
