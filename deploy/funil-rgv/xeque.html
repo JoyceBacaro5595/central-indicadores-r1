@@ -241,7 +241,7 @@ tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
 <main class="pad"><div class="in">
 <section><div class="sechead"><div><h2>Funil da live</h2><p class="soft">Uma pessoa por coluna. A pessoa conta numa etapa se o card da live dela está nessa etapa ou numa seguinte. Clique para ver as pessoas na auditoria.</p></div></div>
   <div class="cf" id="funnel"></div></section>
-<section><div class="sechead"><div><h2>Funil por origem</h2><p class="soft">Os três grupos ficam separados: quem veio da planilha e tem card da live, quem veio da planilha e não tem, e quem só tem card da live (não está na planilha).</p></div></div>
+<section><div class="sechead"><div><h2>Funil por origem</h2><p class="soft">Os três grupos ficam separados: quem veio da planilha e tem card da live, quem veio da planilha e só tem card de outra origem (perpétuo, RGV Processos, Mesa Executiva), e quem só tem card da live (não está na planilha).</p></div></div>
   <div class="tblwrap"><table id="t-origem" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
 <section><div class="sechead"><div><h2>Faixas de faturamento</h2><p class="soft">Resposta do formulário para quem está na planilha; campo "Faturamento mensal" do card para quem não está (a escala do card é diferente e aparece como linhas próprias).</p></div></div>
   <div class="tblwrap"><table id="t-fat" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
@@ -258,6 +258,7 @@ tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
   <div class="tblwrap aud"><table id="t-c"><thead><tr><th>ID HubSpot</th><th class="l">Nome do card</th><th>Criado em</th><th class="l">Pipeline</th><th class="l">Etapa atual</th><th class="l">Chegou até</th><th>Valor</th><th class="l">Vendedor</th><th class="l">Origem da pessoa</th><th>Usado no funil</th></tr></thead><tbody></tbody></table></div></section>
 <section class="rules"><h2>Regras</h2>
   <p><b>Base:</b> a planilha de leads do formulário "DE FRENTE COM RICARDO - XEQUE MATE" (176 linhas, 168 pessoas) mais os cards da live no HubSpot com nome contendo "Xeque Mate", "Cheque Mate", "Live Tributário" ou "Live Tributária", criados de 16/11 a 26/11. Ficam de fora o formulário "FUNIL XEQUE MATE / OUTRA" de dezembro e o perpétuo "Aula Xeque-Mate Tributário" (opção A, Joyce 16/12).</p>
+  <p><b>Fora da base:</b> leads da planilha sem nenhum card no HubSpot desde 16/11 (regra da Joyce, 16/12). Paulo (Boleto, etapa Aprovado) conta como Sinal.</p>
   <p><b>Pessoa:</b> linhas da planilha e cards são juntados pelo mesmo e-mail ou telefone (DDD + 8 últimos dígitos). Linhas "Duplicado" da planilha viram uma pessoa só. Testes ("teste") ficam fora, salvo com o filtro.</p>
   <p><b>Card considerado:</b> se a pessoa tem mais de um card da live, vale o mais avançado (venda primeiro). Os outros aparecem na auditoria. Cards de outras origens (perpétuo, RGV Processos, Mesa Executiva) aparecem só para conferência e não contam no funil.</p>
   <p><b>Funil:</b> card em aberto conta pela etapa atual; card perdido conta até a última etapa em que entrou. Pipelines Principal, RGV Processos (etapas equivalentes) e Boleto (Aprovado = Sinal; Contrato Assinado, Boleto Enviado e Ganho = venda).</p>
@@ -268,7 +269,7 @@ tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
 <script>
 const HS='https://app.hubspot.com/contacts/23586399/record/0-3/';
 const STEPS=[['Pessoas',null],['Com card da live',-1],['Em atendimento',1],['Agendamento',6],['DIAG. Agendado',8],['DIAG. Realizado',11],['Sinal',16],['Venda','v']];
-const ORIG=['Planilha · com card da live','Planilha · sem card da live','Fora da planilha · só card da live'];
+const ORIG=['Planilha · com card da live','Planilha · só card de outra origem','Fora da planilha · só card da live'];
 const FAT=['Não tenho faturamento','Menor que 100 mil por mês','100 mil a 200 mil por mês','200 mil a 499 mil por mês','500 mil a 999 mil por mês','1 milhão a 3 milhões por mês','3 milhões a 6 milhões por mês','Maior que 6 milhões por mês'];
 const FUNC=['Não tenho funcionários','1-9','10-20','21-50','51-100','100+'];
 let J,C,st={origem:'',fat:'',func:'',dono:'',teste:false,drill:null,q:'',all:false,sk:'origem',sd:1};
