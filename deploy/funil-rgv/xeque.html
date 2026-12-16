@@ -388,11 +388,7 @@ main{padding-top:4px}
 <section aria-labelledby="h-prod"><h3 id="h-prod">Produto vendido</h3><div id="prod"></div>
   <details class="more-d" id="li-d"><summary>Ver itens de linha</summary><div><div class="tblwrap"><table id="t-li" class="mx"><thead><tr><th>Item de linha</th><th>Vendas</th><th>Cadeiras</th><th>Valor dos itens</th><th>Ticket médio por cadeira</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div></details></section>
 
-<section class="gap" aria-labelledby="h-rep"><h3 id="h-rep">O que falta para decidir se repetimos</h3>
-  <p class="sub">A comparação com a Live Mesa Executiva só vale com a mesma definição de pessoa, a mesma regra de atribuição, produto comparável e a mesma janela desde o evento. Retorno líquido só com custo de aquisição, produção, esforço comercial e margem validados. A página não calcula nota, ROI nem recomendação sem esses parâmetros.</p>
-  <div class="tblwrap"><table class="cmp" id="t-rep"><thead><tr><th>Critério</th><th>Xeque Mate</th><th>Mesa Executiva</th><th>Comparável?</th></tr></thead><tbody></tbody></table></div>
-  <div class="tblwrap"><table class="cmp" id="t-rep2"><thead><tr><th>Indicador (recorte atual)</th><th>Xeque Mate</th><th>Mesa Executiva</th></tr></thead><tbody></tbody></table></div>
-  <div><b>O que falta</b><ul id="rep-miss"></ul></div></section>
+
 </div>
 
 <div class="zone" id="sec-perfil"><h2 class="zt">Perfil dos leads</h2>
@@ -520,7 +516,6 @@ function render(){const rows=base();const c=STEPS.map((s,i)=>rows.filter(p=>reac
   // equipe
   equipe(rows);
   funTable('t-dono','Vendedor do card','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort((a,b)=>rows.filter(p=>p.dono===b).length-rows.filter(p=>p.dono===a).length),rows);
-  repetir(rows,c,r);
   st.pp=0;renderP(rows);recorte(rows);pills()}
 
 function profile(id,rows,kf,opts,key){const T=rows.length,R=rev(rows);
@@ -542,17 +537,6 @@ function equipe(rows){const own=[...new Set(rows.map(p=>p.dono))];const nc='Sem 
   $('t-eq').tBodies[0].innerHTML=ds.map(d=>line(d,rows.filter(p=>p.dono===d))).join('');
   const nr=rows.filter(p=>p.dono===nc);
   $('t-eq').tFoot.innerHTML=line('Total',rows.filter(p=>p.dono!==nc))+(nr.length?'<tr class="out"><td>'+nc+' (à parte)</td><td>'+cnt(nr.length,{dono:nc})+'</td><td class="na" colspan="6">Sem vendedor de card da live</td></tr>':'')}
-
-function repetir(rows,c,r){const X=Object.values(C),dts=X.map(x=>x.criado).sort();const xj=fd(dts[0])+' a '+fd(dts[dts.length-1]);
-  const M=window._M;const mj=M?fd(M.ini)+' a '+fd(M.fim):'—';
-  const R=[['Definição de pessoa','Pessoa única: planilha + cards juntados por e-mail ou telefone',M?'Um card = uma linha, sem juntar pessoas':'—',false],
-    ['Regra de atribuição','Nome do card com Xeque Mate e variações, criado em '+xj,M?'Nome do card termina com "LIVE - MESA EXECUTIVA"':'—',false],
-    ['Janela desde o evento','Cards de '+xj+'; retrato de '+J.gerado,M?'Cards de '+mj+'; retrato de '+M.gerado:'—',false],
-    ['Produto','Método RGV 46 (itens de linha das vendas)',M?(M.vendas?'Ver itens na aba da Mesa':'Sem vendas ainda; produto não observado'):'—',false],
-    ['Custos (aquisição, produção, comercial) e margem','Não informados','Não informados',false]];
-  $('t-rep').tBodies[0].innerHTML=R.map(x=>'<tr><td>'+x[0]+'</td><td class="l">'+esc(x[1])+'</td><td class="l">'+esc(x[2])+'</td><td><span class="st-no">Não</span></td></tr>').join('');
-  $('t-rep2').tBodies[0].innerHTML=[['Diagnósticos por 100 pessoas com card',c[1]?(100*c[5]/c[1]).toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'],['Vendas por 100 diagnósticos',c[5]?(100*c[7]/c[5]).toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'],['Receita por pessoa com card',c[1]?brl(r/c[1]):'—'],['Custo por venda','— (sem custo informado)']].map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td class="na">— não comparável</td></tr>').join('');
-  $('rep-miss').innerHTML=['Mesma janela para as duas lives (por exemplo, 30 dias depois de cada evento). Hoje a Mesa tem '+(M?M.dias+' dia(s)':'—')+' de observação e a Xeque Mate tem até '+J._dias+' dias.','Mesma definição de pessoa na Mesa Executiva (juntar cards por e-mail ou telefone, como aqui).','Produto vendido comparável nas duas lives.','Custo de aquisição (mídia), custo de produção da live, horas do time comercial e margem do produto. Sem isso não há custo por venda nem retorno líquido.'].map(t=>'<li>'+esc(t)+'</li>').join('')}
 
 function inDrill(p){const d=st.drill;if(!d)return true;if(d.step!=null&&!reach(p,d.step))return false;if(d.pos&&posOf(p)!==d.pos)return false;
   if(d.fat!=null&&fatv(p)!==d.fat)return false;for(const k of ['origem','func','dono'])if(d[k]!=null&&p[k]!==d[k])return false;return true}
@@ -602,10 +586,9 @@ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)docum
 $('csv-p').onclick=()=>dl('xeque-mate-pessoas.csv',['Origem','Teste','Nome','E-mail','Telefone','Lead na planilha','Linhas na planilha','Duplicado na planilha','Empresa','Faturamento','Funcionários','Fonte da faixa','UTM','Card considerado','Link','Pipeline','Etapa do card','Chegou até','Após o diagnóstico','Venda','Valor da venda','Cadeiras','Itens de linha','Vendedor','Cards da live','Outros cards desde 16/11'],window._P.map(p=>{const c=p.c,ps=posOf(p);return [p.origem,p.teste?'sim':'',p.nome,p.email,p.tel,fd(p.lead_data),p.linhas,p.dup?'sim':'',p.empresa,p.fat,p.func,p.fonte_faixa,p.utm,c?c.id:'',c?HS+c.id:'',c?c.pipe:'',c?c.etapa:'',stepName(p),ps?POS.find(x=>x[0]===ps)[1]:'',c&&c.sale?'sim':'',c&&c.sale?c.valor.toFixed(2).replace('.',','):'',c&&c.sale?c.cad:'',c?c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '):'',c?c.dono:'',p.cards.join(' '),p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]}));
 $('csv-c').onclick=()=>dl('xeque-mate-cards.csv',['ID HubSpot','Link','Nome do card','Criado em','Pipeline','Etapa atual','Venda','Valor','Cadeiras','Itens de linha','Vendedor','Origem da pessoa','Nome da pessoa'],window._C.map(([c,p])=>[c.id,HS+c.id,c.nome,fd(c.criado),c.pipe,c.etapa,c.sale?'sim':'',c.valor.toFixed(2).replace('.',','),c.cad||'',c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '),c.dono,p?p.origem:'',p?p.nome:'']));
 const toD=s=>{const m=String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
-Promise.all([fetch('/xeque.json',{cache:'no-store'}).then(r=>r.json()),fetch('/live.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,mj])=>{
+fetch('/xeque.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
   J=j;C=j.cards;J.sep=j.pessoas.filter(p=>p.origem===SEP);J.pessoas=j.pessoas.filter(p=>p.origem!==SEP);J.pessoas.forEach(p=>{p.c=p.card?C[p.card]:null;p.dono=p.c?p.c.dono:'Sem card da live'});
   const dts=Object.values(C).map(x=>x.criado).sort(),g=toD(J.gerado);J._dias=g?Math.round((g-new Date(dts[0]+'T00:00'))/864e5):'—';
-  if(mj&&mj.rows){const md=mj.rows.map(r=>r.criado).filter(Boolean).sort();const mg=toD(mj.gerado);window._M={ini:md[0],fim:md[md.length-1],gerado:mj.gerado,vendas:mj.rows.filter(r=>!r.lost&&r.idx>=17).length,dias:mg?Math.max(0,Math.round((mg-new Date(md[0]+'T00:00'))/864e5)):'—'}}
   renderSep();renderC();
   sel('f-origem','origem',ORIG,'Todos');
   const fv=[...orderFat(J.pessoas.filter(p=>p.fonte_faixa==='Formulário').map(p=>p.fat)).map(v=>'Formulário|'+v),...orderFat(J.pessoas.filter(p=>p.fonte_faixa!=='Formulário').map(p=>p.fat)).map(v=>'Card|'+v)];
