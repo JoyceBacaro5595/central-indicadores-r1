@@ -241,7 +241,7 @@ tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
 <main class="pad"><div class="in">
 <section><div class="sechead"><div><h2>Funil da live</h2><p class="soft">Uma pessoa por coluna. A pessoa conta numa etapa se o card da live dela está nessa etapa ou numa seguinte. Clique para ver as pessoas na auditoria.</p></div></div>
   <div class="cf" id="funnel"></div></section>
-<section><div class="sechead"><div><h2>Funil por origem</h2><p class="soft">Os três grupos ficam separados: quem veio da planilha e tem card da live, quem veio da planilha e só tem card de outra origem (perpétuo, RGV Processos, Mesa Executiva), e quem só tem card da live (não está na planilha).</p></div></div>
+<section><div class="sechead"><div><h2>Funil por origem</h2><p class="soft">Dois grupos separados: quem veio da planilha e tem card da live, e quem só tem card da live (não está na planilha). Quem está na planilha mas só tem card de outra origem fica fora dos números e aparece na tabela separada no fim da página.</p></div></div>
   <div class="tblwrap"><table id="t-origem" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></section>
 <section><div class="sechead"><div><h2>Vendas por item de linha</h2><p class="soft">Itens de linha dos cards de venda. Cadeiras = soma da quantidade. Mesmos filtros de cima.</p></div></div>
   <div class="tblwrap"><table id="t-li" class="mx"><thead><tr><th>Item de linha</th><th>Vendas</th><th>Cadeiras</th><th>Valor dos itens</th><th>Ticket médio por cadeira</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></section>
@@ -258,9 +258,11 @@ tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
   <div><button class="more" id="p-more" hidden>Mostrar todas</button></div></section>
 <section><div class="sechead"><div><h2>Auditoria: cards da live</h2><p class="soft">Todos os cards considerados da live (nome com "Xeque Mate", "Cheque Mate", "Live Tributário/a", criados de 16/11 a 26/11) e a pessoa a que cada um foi ligado.</p></div><button class="dl" id="csv-c">Baixar CSV</button></div>
   <div class="tblwrap aud"><table id="t-c"><thead><tr><th>ID HubSpot</th><th class="l">Nome do card</th><th>Criado em</th><th class="l">Pipeline</th><th class="l">Etapa atual</th><th class="l">Chegou até</th><th>Valor</th><th>Cadeiras</th><th class="l">Itens de linha (ID)</th><th class="l">Vendedor</th><th class="l">Origem da pessoa</th><th>Usado no funil</th></tr></thead><tbody></tbody></table></div></section>
+<section id="sep"><div class="sechead"><div><h2>Separados: na planilha, só com card de outra origem</h2><p class="soft">Leads da planilha que não têm card da live, só cards de outras origens desde 16/11 (perpétuo, RGV Processos, Mesa Executiva etc.). <b>Não entram em nenhum número desta página</b> (regra da Joyce, 16/12); ficam aqui só para referência. <span id="sep-n"></span></p></div><button class="dl" id="csv-s">Baixar CSV</button></div>
+<div class="tw"><table class="mx" id="t-sep"><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Lead na planilha</th><th>Faturamento</th><th>Funcionários</th><th>Teste</th><th>Cards de outra origem (etapa)</th></tr></thead><tbody></tbody></table></div></section>
 <section class="rules"><h2>Regras</h2>
   <p><b>Base:</b> a planilha de leads do formulário "DE FRENTE COM RICARDO - XEQUE MATE" (176 linhas, 168 pessoas) mais os cards da live no HubSpot com nome contendo "Xeque Mate", "Cheque Mate", "Live Tributário" ou "Live Tributária", criados de 16/11 a 26/11. Ficam de fora o formulário "FUNIL XEQUE MATE / OUTRA" de dezembro e o perpétuo "Aula Xeque-Mate Tributário" (opção A, Joyce 16/12).</p>
-  <p><b>Fora da base:</b> leads da planilha sem nenhum card no HubSpot desde 16/11 (regra da Joyce, 16/12). Paulo (Boleto, etapa Aprovado) conta como Sinal.</p>
+  <p><b>Fora da base:</b> leads da planilha sem nenhum card no HubSpot desde 16/11, e leads da planilha que só têm card de outra origem (estes listados na tabela separada; regras da Joyce, 16/12). Paulo (Boleto, etapa Aprovado) conta como Sinal.</p>
   <p><b>Pessoa:</b> linhas da planilha e cards são juntados pelo mesmo e-mail ou telefone (DDD + 8 últimos dígitos). Linhas "Duplicado" da planilha viram uma pessoa só. Testes ("teste") ficam fora, salvo com o filtro.</p>
   <p><b>Card considerado:</b> se a pessoa tem mais de um card da live, vale o mais avançado (venda primeiro). Os outros aparecem na auditoria. Cards de outras origens (perpétuo, RGV Processos, Mesa Executiva) aparecem só para conferência e não contam no funil.</p>
   <p><b>Funil:</b> card em aberto conta pela etapa atual; card perdido conta até a última etapa em que entrou. Pipelines Principal, RGV Processos (etapas equivalentes) e Boleto (Aprovado = Sinal; Contrato Assinado, Boleto Enviado e Ganho = venda).</p>
@@ -271,7 +273,7 @@ tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
 <script>
 const HS='https://app.hubspot.com/contacts/23586399/record/0-3/';
 const STEPS=[['Pessoas',null],['Com card da live',-1],['Em atendimento',1],['Agendamento',6],['DIAG. Agendado',8],['DIAG. Realizado',11],['Sinal',16],['Venda','v']];
-const ORIG=['Planilha · com card da live','Planilha · só card de outra origem','Fora da planilha · só card da live'];
+const SEP='Planilha · só card de outra origem';const ORIG=['Planilha · com card da live','Fora da planilha · só card da live'];
 const FAT=['Não tenho faturamento','Menor que 100 mil por mês','100 mil a 200 mil por mês','200 mil a 499 mil por mês','500 mil a 999 mil por mês','1 milhão a 3 milhões por mês','3 milhões a 6 milhões por mês','Maior que 6 milhões por mês'];
 const FUNC=['Não tenho funcionários','1-9','10-20','21-50','51-100','100+'];
 let J,C,st={origem:'',fat:'',func:'',dono:'',teste:false,drill:null,q:'',all:false,sk:'origem',sd:1};
@@ -287,6 +289,10 @@ function fatKey(v){const s=String(v||'').toLowerCase();if(!s||/sem |não inform|
   if(!ns.length)return [1e14,1e14];if(/menor|até|abaixo/.test(s))return [0,ns[0]];if(/maior|acima|mais de/.test(s))return [ns[0],1e13];return [ns[0],ns[1]!=null?ns[1]:ns[0]]}
 function orderFat(vals){return [...new Set(vals)].sort((a,b)=>{const x=fatKey(a),y=fatKey(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(String(b))})}
 function order(vals,base){const o=base.slice();[...new Set(vals)].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
+function renderSep(){const L=J.sep.slice().sort((a,b)=>(a.teste-b.teste)||String(a.nome).localeCompare(String(b.nome)));const nt=L.filter(p=>!p.teste).length;
+  document.getElementById('sep-n').textContent=nt+' pessoas'+(L.length>nt?' + '+(L.length-nt)+' teste(s)':'')+'.';
+  document.getElementById('t-sep').tBodies[0].innerHTML=L.map(p=>'<tr><td class="l">'+esc(p.nome)+'</td><td class="l">'+esc(p.email)+'</td><td class="l">'+esc(p.tel)+'</td><td>'+fd(p.lead_data)+'</td><td class="l">'+esc(p.fat)+'</td><td class="l">'+esc(p.func)+'</td><td>'+(p.teste?'sim':'')+'</td><td class="w">'+p.outros.map(o=>'<a href="'+HS+o.id+'" target="_blank" rel="noopener">'+o.id+'</a> '+esc(o.nome)+' ('+esc(o.etapa)+')').join('<br>')+'</td></tr>').join('');
+  document.getElementById('csv-s').onclick=()=>dl('xeque-mate-separados-outra-origem.csv',['Nome','E-mail','Telefone','Lead na planilha','Faturamento','Funcionários','Teste','Cards de outra origem'],L.map(p=>[p.nome,p.email,p.tel,fd(p.lead_data),p.fat,p.func,p.teste?'sim':'',p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]))}
 function base(){return J.pessoas.filter(p=>(st.teste||!p.teste)&&(!st.origem||p.origem===st.origem)&&(!st.fat||p.fat===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono))}
 function cnt(n,d){return n?`<button class="cnt" data-d='${esc(JSON.stringify(d))}'>${fmt(n)}</button>`:'<span class="zero">0</span>'}
 function funTable(id,label,key,opts,rows){const t=document.getElementById(id);
@@ -334,10 +340,10 @@ document.getElementById('p-more').onclick=()=>{st.all=true;renderP(base())};
 document.getElementById('f-teste').onchange=e=>{st.teste=e.target.checked;render()};
 document.getElementById('csv-p').onclick=()=>dl('xeque-mate-pessoas.csv',['Origem','Teste','Nome','E-mail','Telefone','Lead na planilha','Linhas na planilha','Duplicado na planilha','Empresa','Faturamento','Funcionários','Fonte da faixa','UTM','Card considerado','Link','Pipeline','Etapa do card','Chegou até','Venda','Valor da venda','Cadeiras','Itens de linha','Vendedor','Cards da live','Outros cards desde 16/11'],window._P.map(p=>{const c=p.c;return [p.origem,p.teste?'sim':'',p.nome,p.email,p.tel,fd(p.lead_data),p.linhas,p.dup?'sim':'',p.empresa,p.fat,p.func,p.fonte_faixa,p.utm,c?c.id:'',c?HS+c.id:'',c?c.pipe:'',c?c.etapa:'',stepName(p),c&&c.sale?'sim':'',c&&c.sale?c.valor.toFixed(2).replace('.',','):'',c&&c.sale?c.cad:'',c?c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '):'',c?c.dono:'',p.cards.join(' '),p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]}));
 document.getElementById('csv-c').onclick=()=>dl('xeque-mate-cards.csv',['ID HubSpot','Link','Nome do card','Criado em','Pipeline','Etapa atual','Venda','Valor','Cadeiras','Itens de linha','Vendedor','Origem da pessoa','Nome da pessoa'],window._C.map(([c,p])=>[c.id,HS+c.id,c.nome,fd(c.criado),c.pipe,c.etapa,c.sale?'sim':'',c.valor.toFixed(2).replace('.',','),c.cad||'',c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '),c.dono,p?p.origem:'',p?p.nome:'']));
-fetch('/xeque.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;C=j.cards;J.pessoas.forEach(p=>{p.c=p.card?C[p.card]:null;p.dono=p.c?p.c.dono:'Sem card da live'});
+fetch('/xeque.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{J=j;C=j.cards;J.sep=j.pessoas.filter(p=>p.origem===SEP);J.pessoas=j.pessoas.filter(p=>p.origem!==SEP);renderSep();J.pessoas.forEach(p=>{p.c=p.card?C[p.card]:null;p.dono=p.c?p.c.dono:'Sem card da live'});
   sel('f-origem','origem',ORIG,'Todas');sel('f-fat','fat',orderFat(J.pessoas.map(p=>p.fat)).filter(v=>J.pessoas.some(p=>p.fat===v)),'Todas as faixas');
   sel('f-func','func',order(J.pessoas.map(p=>p.func),FUNC).filter(v=>J.pessoas.some(p=>p.func===v)),'Todas');sel('f-dono','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort(),'Todos');
   document.getElementById('stamp').textContent='Última atualização: '+J.gerado+' (Brasília)';
-  document.getElementById('foot').textContent='Fonte: planilha de leads da live (16/12) + HubSpot. '+J.pessoas.length+' pessoas, '+Object.keys(C).length+' cards.';render()});
+  document.getElementById('foot').textContent='Fonte: planilha de leads da live (16/12) + HubSpot. '+J.pessoas.length+' pessoas na base (+'+J.sep.filter(p=>!p.teste).length+' separadas na tabela do fim), '+Object.keys(C).length+' cards.';render()});
 </script>
 </body></html>
