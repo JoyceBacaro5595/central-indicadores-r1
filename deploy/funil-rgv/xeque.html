@@ -290,7 +290,7 @@ h3{font-size:1.2rem;font-weight:800}
 /* perfis */
 .ptools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .pg{display:flex;flex-direction:column;gap:6px}
-.prow{display:grid;grid-template-columns:minmax(150px,1.3fr) 5.5em 8.5em minmax(140px,1.6fr) minmax(130px,1fr);gap:6px 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;padding:8px 4px;cursor:pointer}
+.prow{display:grid;grid-template-columns:minmax(150px,1.2fr) 5.5em 8.5em minmax(140px,1.4fr) minmax(250px,1.4fr);gap:6px 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;padding:8px 4px;cursor:pointer}
 .prow:hover{background:var(--hover)}
 .prow.hd{cursor:default;font-size:.78rem;font-weight:800;color:var(--soft);padding-block:4px}
 .prow.hd:hover{background:transparent}
@@ -303,7 +303,7 @@ h3{font-size:1.2rem;font-weight:800}
 .mb i{display:block;height:14px;border-radius:4px;background:var(--f3);flex:none}
 .mb.small i{background:transparent;border:1.5px dashed var(--f3)}
 .mb span{font-variant-numeric:tabular-nums;font-weight:800;font-size:.9rem;white-space:nowrap}
-.sh{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.4em;gap:2px 6px;align-items:center;font-size:.75rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.sh{display:grid;grid-template-columns:3.6em minmax(40px,1fr) auto;gap:2px 6px;align-items:center;font-size:.75rem;color:var(--soft);font-variant-numeric:tabular-nums}
 .sh i{display:block;height:6px;border-radius:3px}
 .sh .sb{background:var(--metal-dark)}.sh .sr{background:var(--good)}
 .sh span:last-child,.sh span:nth-child(6){text-align:right}
@@ -556,7 +556,7 @@ function profile(id,rows,kf,opts,key){const T=rows.length,R=rev(rows);
    L.map(x=>{const sm=x.n<SMALL,w=mx?100*x.m/mx:0,sb=T?100*x.n/T:0,sr=R?100*x.r/R:0;
     return '<button class="prow" type="button" data-d="'+dd({[key]:x.o})+'"><span class="lb">'+esc(x.lab)+(sm?'<span class="tag">amostra pequena</span>':'')+'</span><span class="nb">'+fmt(x.n)+' <span>pess.</span></span><span class="fv">'+frac(x.v,x.n)+'</span>'+
      '<span class="mb'+(sm?' small':'')+'">'+(w>0?'<i style="width:calc('+w.toFixed(2)+'% * .7)"></i>':'')+'<span>'+mv(x)+'</span></span>'+
-     '<span class="sh"><span>Base</span><i class="sb" style="width:'+sb.toFixed(2)+'%"></i><span>'+pct(x.n,T)+'</span><span>Receita</span><i class="sr" style="width:'+sr.toFixed(2)+'%"></i><span>'+(R?pct(x.r,R):'—')+'</span></span></button>'}).join('')}
+     '<span class="sh"><span>Base</span><i class="sb" style="width:'+sb.toFixed(2)+'%"></i><span>'+pct(x.n,T)+' / '+fmt(x.n)+(x.n===1?' pessoa':' pessoas')+'</span><span>Receita</span><i class="sr" style="width:'+sr.toFixed(2)+'%"></i><span>'+(R?pct(x.r,R)+' / '+brl(x.r):'—')+'</span></span></button>'}).join('')}
 
 function equipe(rows){const own=[...new Set(rows.map(p=>p.dono))];const nc='Sem card da live';
   const line=(d,rs)=>{const a=rs.filter(p=>reach(p,4)).length,b=rs.filter(p=>reach(p,5)).length,v=rs.filter(isSale).length;
