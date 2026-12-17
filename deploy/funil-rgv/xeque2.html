@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Xeque Mate 16/12 · Painel RGV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE work: a sales funnel report the commercial team checks every cycle
+   IDEA the classic sales funnel, read left to right
+   PICTURE a horizontal funnel of five connected bands, height by volume, conversion chips on each joint, sales in green
+   COLOUR white ground, deep water blue header band, water blue marks, green for sales, gold for the active filter
+   TYPE Baloo 2 for titles and big figures + Nunito for text
+   LAYOUT laptop: blue band with title left and key figures right, sticky filter bar, buckets in one row, tables full width; phone: same order, five small buckets in one row */
+:root{color-scheme:light;
+  --bg:#FFFFFF; --paper:#FFFFFF; --band:#0E3A5B; --band-ink:#FFFFFF; --band-soft:#B9D6EA;
+  --ink:#14293B; --soft:#52697C; --line:#DCE6EE; --line2:#C5D5E2;
+  --metal:#C9D8E4; --metal-dark:#7F98AB; --rim:#5F7A8E;
+  --water:#2B8FD0; --water-hi:#7CC0EA; --gold:#F2A541; --good:#16946B; --bad:#C2453A;
+  --chip:#EAF3FA; --f1:#7CC0EA; --f2:#4FA6DD; --f3:#2B8FD0; --f4:#1A6FA8; --hover:#F3F8FC; --zebra:#FAFCFE;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --gutL:max(5vw,16px,env(safe-area-inset-left,0px)); --gutR:max(5vw,16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0D1823; --paper:#132433; --band:#0A2B45; --band-soft:#9FC4DE;
+  --ink:#E6F1F8; --soft:#A2BACB; --line:#223A4E; --line2:#2E4A61;
+  --metal:#2E475C; --metal-dark:#5B7890; --rim:#8EA9BD; --water:#4BA8E0; --water-hi:#2F7FB3; --gold:#F2B25C;
+  --good:#3FC294; --bad:#EE7A6E; --chip:#1C3346; --f1:#2F6E99; --f2:#3787BC; --f3:#4BA8E0; --f4:#7CC0EA; --hover:#18304A; --zebra:#112130}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0D1823; --paper:#132433; --band:#0A2B45; --band-soft:#9FC4DE;
+  --ink:#E6F1F8; --soft:#A2BACB; --line:#223A4E; --line2:#2E4A61;
+  --metal:#2E475C; --metal-dark:#5B7890; --rim:#8EA9BD; --water:#4BA8E0; --water-hi:#2F7FB3; --gold:#F2B25C;
+  --good:#3FC294; --bad:#EE7A6E; --chip:#1C3346; --f1:#2F6E99; --f2:#3787BC; --f3:#4BA8E0; --f4:#7CC0EA; --hover:#18304A; --zebra:#112130}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,4.4vw,2.9rem);font-weight:800}
+h2{font-size:clamp(1.35rem,2.6vw,1.7rem);font-weight:800}
+p{margin:0;max-width:72ch}
+.soft{color:var(--soft)}
+.num{font-variant-numeric:tabular-nums}
+.small{font-size:.88rem}
+.in{max-width:1240px;margin:0 auto;width:100%}
+.pad{padding-left:var(--gutL);padding-right:var(--gutR)}
+/* header band */
+.top{background:var(--band);color:var(--band-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,3.5vw,44px));padding-bottom:clamp(22px,3vw,36px)}
+.top .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px;align-items:end}
+.top .lead{color:var(--band-soft);font-size:1.05rem;margin-top:8px}
+.top .lead b{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-radius:16px;overflow:hidden}
+.kpi{background:rgba(255,255,255,.08);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,2.2vw,1.7rem);line-height:1.05;white-space:nowrap}
+.kpi .l{font-size:.85rem;color:var(--band-soft);font-weight:700}
+.stamp{color:var(--band-soft);font-size:.85rem;margin-top:10px}
+/* sticky filter bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctl label,.lbl{font-size:.82rem;font-weight:800;color:var(--soft)}
+select{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-radius:10px;padding:7px 30px 7px 10px;max-width:100%;min-height:40px;cursor:pointer}
+select:hover{border-color:var(--water)}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{font:inherit;font-weight:800;font-size:.92rem;border:0;background:transparent;color:var(--soft);padding:6px 12px;border-radius:8px;cursor:pointer;min-height:34px;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(10,30,50,.15)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:var(--water)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters:empty{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#2B1B00;font-weight:800;border-radius:999px;padding:4px 6px 4px 12px;font-size:.9rem;min-height:36px}
+.pill button{border:0;background:rgba(0,0,0,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-weight:800;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:clamp(28px,4vw,48px);padding-block:clamp(20px,3vw,32px) 56px}
+section{display:flex;flex-direction:column;gap:12px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px}
+.sechead p{font-size:.92rem}
+/* funnel (horizontal) */
+.funnel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:18px 0 14px}
+.fc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0 0 4px;border-radius:0}
+.fc+.fc{border-left:1px dashed var(--line)}
+.fc:hover{background:var(--hover)}
+.fc:hover .shape{filter:brightness(1.08)}
+.fh{font-weight:800;font-size:1rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;padding:0 6px}
+.fh .nm-s{display:none}
+.fsh{display:block;position:relative;width:100%;height:150px}
+.shape{position:absolute;inset:0}
+.cv{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;background:var(--paper);border:1.5px solid var(--line2);border-radius:12px;padding:4px 9px;box-shadow:0 2px 6px rgba(10,30,50,.12);line-height:1.1;white-space:nowrap}
+.cv b{font-family:var(--display);font-size:1.15rem;font-weight:800;color:var(--ink)}
+.cvl{font-size:.72rem;color:var(--soft);font-weight:700}
+.fn{font-family:var(--display);font-size:clamp(1.05rem,2.8vw,2rem);font-weight:800;line-height:1;margin-top:4px}
+.fc .hint{font-size:.82rem;color:var(--soft);line-height:1.3;padding:0 6px}
+.fc.sale .fn{color:var(--good)}
+.note{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--water);background:var(--chip);border-radius:4px 12px 12px 4px;padding:12px 16px;font-size:.95rem;margin-top:8px}
+.note .lnk{font:inherit;font-weight:800;background:none;border:0;padding:0;color:var(--water);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.howto{font-size:.88rem;color:var(--soft);text-align:center;margin:4px auto 0}
+/* tables */
+.tblwrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--paper)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.92rem}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:.82rem;font-weight:800;color:var(--soft);background:var(--paper);cursor:pointer;user-select:none;vertical-align:bottom;white-space:normal;line-height:1.2}
+#months th{cursor:default}
+th:hover{color:var(--ink)}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px;position:sticky;left:0;background:var(--paper);z-index:1}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:hover td{background:var(--hover)}
+tfoot td{font-weight:800;border-top:2px solid var(--line2);border-bottom:0;background:var(--chip)!important}
+td button.cnt{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline dotted var(--line2);text-underline-offset:4px;font-variant-numeric:tabular-nums}
+td button.cnt:hover{color:var(--water);text-decoration-color:var(--water)}
+td button.seglink{font:inherit;font-weight:800;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
+td button.seglink:hover{color:var(--water)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.rate-cell{display:inline-block;min-width:52px;border-radius:7px;padding:2px 6px;font-weight:800;text-align:center}
+.bar-i{display:inline-block;height:8px;border-radius:4px;background:var(--good);vertical-align:middle;margin-left:8px}
+td.barcell,#seg th:last-child,#months th:last-child,#seg tfoot td:last-child,#months tfoot td:last-child{text-align:left}
+#seg tfoot td:last-child,#months tfoot td:last-child{padding-left:16px}
+td.barcell .rate-cell{min-width:58px}
+td.barcell .bn{display:inline-block;min-width:44px;font-weight:800}
+.more{font:inherit;font-weight:800;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;min-height:40px}
+.more:hover{border-color:var(--water);color:var(--water)}
+/* losses */
+.losskpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--paper)}
+.lk .v{font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.05}
+.lk .l{font-size:.85rem;color:var(--soft);font-weight:700}
+.lk.red .v{color:var(--bad)}
+.lossgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.lcol h3{font-size:1.15rem;margin-bottom:8px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:7px 6px;border-radius:8px;cursor:pointer;border-bottom:1px solid var(--line)}
+.lrow:hover{background:var(--hover)}
+.lrow .t{font-weight:700;font-size:.93rem;line-height:1.3}
+.lrow .c{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap;font-size:.93rem}
+.lrow .c span{color:var(--soft);font-weight:700;margin-left:6px}
+.lrow .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.lrow .tr i{display:block;height:100%;background:var(--bad);opacity:.75;border-radius:3px}
+.lrow.cl .tr i{background:#8A5CC7}
+@media (max-width:700px){.losskpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.rule{padding:16px 20px 16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.rule h3{font-size:1.1rem}
+.rule p{font-size:.92rem;color:var(--soft)}
+.rule code{font-size:.84rem;background:var(--chip);color:var(--ink);border-radius:5px;padding:1px 5px}
+footer{border-top:1px solid var(--line);padding-block:18px 32px}
+/* drawer */
+[hidden]{display:none!important}
+.drawer{position:fixed;inset:0;background:rgba(8,22,36,.5);display:flex;justify-content:flex-end;z-index:30}
+.panel{background:var(--paper);width:min(1000px,100%);height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) 18px;box-shadow:-6px 0 24px rgba(0,0,0,.2)}
+.panel header{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.panel .x{font:inherit;font-weight:800;font-size:1.1rem;border:0;background:var(--chip);color:var(--ink);border-radius:10px;width:44px;height:44px;cursor:pointer;flex:none}
+.panel .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel input[type=search]{font:inherit;font-size:16px;border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink);flex:1;min-width:200px;min-height:40px}
+.panel .tblwrap{flex:1;overflow:auto}
+.panel th{position:sticky;top:0;z-index:2}
+.panel th:first-child{z-index:3}
+.panel td{font-size:.86rem}
+.panel td a{color:var(--water);font-weight:800}
+.loading{padding:40px 0;text-align:center;color:var(--soft);font-weight:700;grid-column:1/-1}
+@media (max-width:980px){.top .in{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}.rule{padding-right:0}}
+@media (max-width:700px){.fh .nm-l{display:none}.fh .nm-s{display:inline}.fh{font-size:.85rem;min-height:1.4em}.fsh{height:110px}.fc .hint{display:none}.cv{padding:2px 5px;border-radius:8px}.cv b{font-size:.82rem}.cvl{display:none}.funnel{padding:12px 0 10px}.lossgrid{grid-template-columns:minmax(0,1fr)}.bar{position:static}.howto{text-align:left}}
+@media (max-width:600px){table{font-size:13px}th,td{padding:7px 6px}th:first-child,td:first-child{min-width:130px}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls .wide{grid-column:1/-1}.seg{display:flex}.seg button{flex:1;padding:6px 6px}select{width:100%}}
+@media (prefers-reduced-motion:no-preference){.water{transition:transform .5s ease}}
+
+/* responsive pass: container follows the screen, tables breathe */
+.in{max-width:min(1760px,100%)}
+.top .in{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}
+.funnel{max-width:1400px;margin-inline:auto;width:100%}
+th,td{padding:clamp(6px,.7vw,11px) clamp(6px,.8vw,14px)}
+#cities td:first-child{min-width:160px}
+#seg td:first-child,#seg th:first-child{min-width:clamp(180px,17vw,460px)}
+@media (max-width:1440px){#seg,#months{font-size:14px}#seg th,#seg td{padding-left:7px;padding-right:7px}}
+#seg td:first-child button.seglink{overflow-wrap:break-word}
+#seg th{min-width:64px}
+#seg th:nth-child(n+10){min-width:90px}
+#months td:first-child{white-space:nowrap}
+.sechead p{max-width:none}
+@media (max-width:1100px){.top .in{grid-template-columns:minmax(0,1fr)}#seg,#months{font-size:14px}#seg td:first-child,#seg th:first-child{width:240px;min-width:240px}}
+@media (max-width:700px){#seg td:first-child,#seg th:first-child{width:auto;min-width:140px;max-width:180px}#months td:first-child{white-space:normal}}
+/* table headers: centred and bold */
+table th,table th:first-child,#seg th:last-child,#months th:last-child{text-align:center;font-weight:800;color:var(--ink)}
+</style>
+<style>
+.nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.nav a{color:var(--band-soft);text-decoration:none;font-weight:800;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);font-size:.92rem}
+.nav a[aria-current="page"]{background:#fff;color:var(--band)}
+.cf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:18px}
+.cfs{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.cfs .h{font-weight:800;font-size:.9rem;color:var(--soft);min-height:2.6em}
+.cfs .b{background:var(--f2);border-radius:10px;height:110px;display:flex;align-items:flex-end}
+.cfs .b i{display:block;width:100%;background:var(--f4);border-radius:10px}
+.cfs.v .b i{background:var(--good)}
+.cfs .n{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1}
+.cfs .c{font-size:.85rem;color:var(--soft)}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:800;background:var(--chip);white-space:nowrap}
+.b-ren{background:#FFF3CD;color:#7a5600}.b-adi{background:#E8DAFF;color:#4b2a8a}.b-tra{background:#DFF3E8;color:#14633f}.b-can{background:#F8D7DA;color:#8a1c24}
+tr.ren td{background:color-mix(in srgb,#FFF3CD 45%,var(--paper))}tr.adi td{background:color-mix(in srgb,#E8DAFF 40%,var(--paper))}tr.can td{background:color-mix(in srgb,#F8D7DA 45%,var(--paper))}
+section{margin-block:28px}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left;white-space:normal}
+tfoot td{font-weight:800}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tools input,.tools select,.ctl select{font:inherit;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink)}
+.rules p{margin:.4em 0}
+@media (max-width:700px){.cf{--n:3!important}.cfs .b{height:70px}}
+</style>
+</head><body>
+<style>
+.cf{--n:8}
+.cfs{cursor:pointer;border:0;background:transparent;font:inherit;color:inherit;text-align:left;padding:6px;border-radius:12px}
+.cfs:hover{background:var(--hover)}
+.kpi:last-child:nth-child(odd){grid-column:1/-1}
+.zero{color:var(--soft);opacity:.55}
+th[data-k]::after{content:" ↕";opacity:.35;font-size:.8em}
+th[aria-sort="ascending"]::after{content:" ↑";opacity:1}
+th[aria-sort="descending"]::after{content:" ↓";opacity:1}
+tr.per td{background:color-mix(in srgb,#F8D7DA 40%,var(--paper))}
+tr.sale td{background:color-mix(in srgb,#DFF3E8 60%,var(--paper))}
+.aud td a{color:var(--water);font-weight:800}
+.aud td.l{white-space:nowrap}.aud td.w{white-space:normal;min-width:260px}
+.dl{font:inherit;font-weight:800;border:1.5px solid var(--water);background:var(--paper);color:var(--water);border-radius:10px;padding:7px 14px;cursor:pointer;min-height:40px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px}
+</style>
+<style>
+/* ---- leitura comercial (16/12): hierarquia por composição, reaproveita as variáveis acima ---- */
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 30px);padding-bottom:42px}
+.top .in{display:flex;flex-direction:column;gap:10px}
+.top .nav{margin-bottom:0}
+.tt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px}
+.tt h1{font-size:clamp(1.7rem,3.2vw,2.3rem)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--band-soft);font-size:.9rem;font-weight:700}
+.meta b{color:#fff;font-weight:800}
+.meta a{color:#fff;text-underline-offset:3px}
+/* sticky bar: secções + filtros */
+.bar{padding-block:8px}
+.bar .in{display:flex;flex-direction:column;gap:8px}
+.secnav{display:flex;gap:4px;flex-wrap:wrap}
+.secnav a{font-weight:800;font-size:.9rem;color:var(--soft);text-decoration:none;padding:6px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.secnav a:hover{color:var(--ink);background:var(--hover)}
+.secnav a.on{background:var(--chip);color:var(--ink)}
+.controls select{min-height:38px;padding-block:5px}
+.recorte{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.88rem;color:var(--soft)}
+.recorte b{color:var(--ink)}
+.btn{font:inherit;font-weight:800;font-size:.88rem;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:10px;padding:5px 12px;min-height:36px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--water);color:var(--water)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed="true"]{background:var(--chip);border-color:var(--water)}
+main{gap:0}
+.zone{display:flex;flex-direction:column;gap:clamp(22px,3vw,34px);padding-top:clamp(18px,2.4vw,28px);scroll-margin-top:120px}
+.zone+.zone{border-top:1px solid var(--line);margin-top:clamp(28px,4vw,44px)}
+.zone>h2.zt{font-size:clamp(1.5rem,2.8vw,1.95rem)}
+section{margin-block:0}
+h3{font-size:1.2rem;font-weight:800}
+.sub{font-size:.88rem;color:var(--soft)}
+/* destaques */
+.hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.hk{padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.hk+.hk{border-left:1px solid var(--line)}
+.hk .l{font-size:.86rem;font-weight:800;color:var(--soft)}
+.hk .v{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hk .s{font-size:.88rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.hk .s b{color:var(--ink)}
+.hk.rev .v{color:var(--good)}
+.sec2{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:var(--soft);padding:2px 2px 0}
+.sec2 b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* duas colunas */
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,2.6vw,32px);align-items:start}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.cardh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+/* funil de barras */
+.fl{display:flex;flex-direction:column;gap:2px}
+.fr{display:grid;grid-template-columns:minmax(120px,11.5em) minmax(0,1fr);gap:4px 12px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:7px 6px;border-radius:10px;cursor:pointer}
+.fr:hover{background:var(--hover)}
+.fr .nm{font-weight:800;font-size:.95rem;line-height:1.2}
+.fr .tk{display:flex;align-items:center;gap:10px;min-height:26px}
+.fr .bx{height:22px;border-radius:5px;background:var(--f3);flex:none}
+.fr.v .bx{background:var(--good)}
+.fr .n{font-family:var(--display);font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.fr .d{grid-column:2;font-size:.82rem;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:-2px}
+.fnote{font-size:.85rem;color:var(--soft)}
+/* após o diagnóstico */
+.comp{display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px}
+.comp i{display:block;height:100%}
+.k-venda{background:var(--good)}.k-sinal{background:var(--gold)}.k-outras{background:var(--f1)}.k-perd{background:var(--bad)}
+.pl{display:flex;flex-direction:column}
+.pr{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;padding:9px 4px;cursor:pointer}
+.pr:hover{background:var(--hover)}
+.pr .sw{width:14px;height:14px;border-radius:4px}
+.pr .t{font-weight:800;font-size:.95rem}
+.pr .t small{display:block;font-weight:600;color:var(--soft);font-size:.8rem}
+.pr .c{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.pr .c span{color:var(--soft);font-weight:700;margin-left:6px}
+/* perfis */
+.ptools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.pg{display:flex;flex-direction:column;gap:6px}
+.prow{display:grid;grid-template-columns:minmax(150px,1.2fr) 5.5em 8.5em minmax(140px,1.4fr) minmax(250px,1.4fr);gap:6px 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;padding:8px 4px;cursor:pointer}
+.prow:hover{background:var(--hover)}
+.prow.hd{cursor:default;font-size:.78rem;font-weight:800;color:var(--soft);padding-block:4px}
+.prow.hd:hover{background:transparent}
+.prow .lb{font-weight:800;font-size:.92rem;line-height:1.25}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;border:1px dashed var(--metal-dark);color:var(--soft);border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.prow .nb,.prow .fv{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+.prow .fv b{font-weight:800}
+.prow .fv span,.prow .nb span{color:var(--soft)}
+.mb{display:flex;align-items:center;gap:8px}
+.mb i{display:block;height:14px;border-radius:4px;background:var(--f3);flex:none}
+.mb.small i{background:transparent;border:1.5px dashed var(--f3)}
+.mb span{font-variant-numeric:tabular-nums;font-weight:800;font-size:.9rem;white-space:nowrap}
+.sh{display:grid;grid-template-columns:3.6em minmax(40px,1fr) auto;gap:2px 6px;align-items:center;font-size:.75rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.sh i{display:block;height:6px;border-radius:3px}
+.sh .sb{background:var(--metal-dark)}.sh .sr{background:var(--good)}
+.sh span:last-child,.sh span:nth-child(6){text-align:right}
+/* tabelas compactas */
+.cmp td,.cmp th{padding:7px 10px}
+.cmp td.na{color:var(--soft)}
+.cmp tr.out td{color:var(--soft)}
+details.more-d{border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+details.more-d>summary{cursor:pointer;font-weight:800;padding:10px 14px;min-height:40px;list-style-position:inside}
+details.more-d>summary:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+details.more-d>div{padding:0 14px 14px;display:flex;flex-direction:column;gap:14px}
+.oneline{font-size:.95rem;border-left:4px solid var(--good);background:var(--chip);border-radius:4px 12px 12px 4px;padding:10px 14px}
+.oneline b{font-variant-numeric:tabular-nums}
+.gap{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.gap ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.st-ok{color:var(--good);font-weight:800}.st-no{color:var(--bad);font-weight:800}
+.pager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--soft)}
+.backb{font:inherit;font-weight:800;border:1.5px solid var(--water);background:var(--paper);color:var(--water);border-radius:999px;padding:4px 12px;min-height:36px;cursor:pointer}
+.tools input[type=search]{font-size:16px;min-height:40px;min-width:min(320px,100%)}
+#aud,#audc,#sep,#sec-geral,#sec-perfil,#sec-equipe,#sec-aud,#metodo{scroll-margin-top:130px}
+.tblwrap{max-width:100%}
+.foot2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 20px;font-size:.86rem;color:var(--soft)}
+.foot2 b{display:block;font-family:var(--display);font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.prow{grid-template-columns:minmax(130px,1.2fr) 5em 8em minmax(120px,1.4fr)}.prow .shh{display:none}.prow .sh{grid-column:1/-1;max-width:520px;width:100%}}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.hl{grid-template-columns:repeat(2,minmax(0,1fr))}.hk:nth-child(3){border-left:0}.hk:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:600px){.fr{grid-template-columns:minmax(0,1fr)}.fr .d{grid-column:1}.prow{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.prow .lb{grid-column:1/-1}.prow .mb{grid-column:1/-1}.prow.hd{display:none}.hk{padding:12px 12px}.hk .v{font-size:1.38rem}.controls{grid-template-columns:minmax(0,1fr)}.zone{scroll-margin-top:12px}}
+.top .in{align-items:stretch}
+.bar .in{gap:6px}
+.barrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
+.bar .controls{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end}
+.bar .ctl{flex:0 1 220px}
+.bar .ctl select{width:100%;min-height:36px;font-size:15px}
+.bar .ctl label{font-size:.78rem}
+.bar .chk{min-height:36px}
+.secnav a{min-height:32px;padding:4px 12px}
+main{padding-top:4px}
+.tf{align-items:stretch!important}.tf>.card{height:100%}
+@media (min-width:901px){.tf>.card{display:flex;flex-direction:column}.tf .tfl{flex:1 1 auto;gap:6px}.tf .tfr{flex:1 1 0;align-items:stretch}.tf .tfr .nm,.tf .tfr .n{align-self:center}.tf .tfr .sh2{height:auto;min-height:46px}}
+.tf{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:clamp(18px,2.6vw,32px);align-items:start}
+.tfl{display:flex;flex-direction:column;gap:3px}
+.tfr{display:grid;grid-template-columns:minmax(110px,10em) minmax(0,1fr) minmax(120px,11em);gap:4px 14px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:3px 6px;border-radius:10px;cursor:pointer}
+.tfr:hover{background:var(--hover)}
+.tfr .nm{font-weight:800;font-size:.95rem;line-height:1.2}
+.tfr .nm small{display:block;font-weight:600;color:var(--soft);font-size:.76rem}
+.tfr .sh2{height:46px;display:flex;justify-content:center}
+.tfr .sh2 i{display:block;height:100%;background:var(--f3)}
+.tfr.s0 .sh2 i{background:var(--f1)}.tfr.s1 .sh2 i{background:var(--f2)}.tfr.s4 .sh2 i{background:var(--good)}
+.tfr .n{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1;font-variant-numeric:tabular-nums}
+.tfr .n small{display:block;font-family:var(--body);font-size:.78rem;font-weight:700;color:var(--soft);margin-top:3px}
+.side{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.side table td,.side table th{padding:6px 4px}
+@media (max-width:900px){.tf{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.tfr{grid-template-columns:minmax(0,1fr) minmax(0,10em)}.tfr .n{text-align:right}.tfr .n small{font-size:.72rem}.tfr .sh2{grid-column:1/-1;grid-row:2;height:30px}}
+.ptools .seg{flex-wrap:wrap;max-width:100%}.mb i{max-width:calc(100% - 8.5em)}
+.cmp td.na a,.oneline a{color:var(--water);font-weight:800}
+#sec-geral{padding-top:14px}
+@media (max-width:600px){.bar .ctl{flex:1 1 calc(50% - 6px)}.top{padding-top:18px;padding-bottom:20px}.barrow{align-items:flex-start}}
+</style>
+<header class="top pad">
+  <div class="in">
+    <nav class="nav" aria-label="Abas"><a href="/">Funil RGV</a><a href="/clube.html">Vendas Clube</a><a href="/live.html">Live Mesa Executiva</a><a href="/xeque.html">Live Xeque Mate</a><a href="/xeque2.html" aria-current="page">Xeque Mate 16/12</a></nav>
+    <div class="tt"><h1>Live · Xeque Mate 16/12</h1>
+      <p class="meta"><span id="m-jan">Cards da live criados de —</span><span id="stamp">Carregando…</span><a href="#metodo">Metodologia</a></p></div>
+  </div>
+</header>
+<div class="bar pad">
+  <div class="in">
+    <div class="barrow"><nav class="secnav" aria-label="Seções da página"><a href="#sec-geral">Visão geral</a><a href="#sec-perfil">Perfil dos leads</a><a href="#sec-equipe">Equipe</a><a href="#sec-aud">Auditoria</a></nav>
+    <div class="recorte" aria-live="polite"><span id="recorte">—</span><button class="btn" id="clear" type="button">Limpar filtros</button></div></div>
+    <div class="controls" role="region" aria-label="Filtros">
+      <div class="ctl"><label for="f-origem">Vínculo com a live</label><select id="f-origem"></select></div>
+      <div class="ctl"><label for="f-fat">Faturamento mensal</label><select id="f-fat"></select></div>
+      <div class="ctl"><label for="f-func">Nº de funcionários</label><select id="f-func"></select></div>
+      <div class="ctl"><label for="f-dono">Vendedor do card</label><select id="f-dono"></select></div>
+    </div>
+  </div>
+</div>
+<main class="pad"><div class="in">
+
+<div class="zone" id="sec-geral"><h2 class="zt">Visão geral</h2>
+<section aria-labelledby="h-tf"><div class="sechead"><div><h3 id="h-tf">Funil de vendas da live</h3><p class="sub">Levantadas de mão = pessoas com card da live no HubSpot (nome com "LIVE - XEQUE MATE - 16/12", criado a partir de 16/12/2026), em qualquer pipeline, <b>já sem duplicados (mesmo contato, e-mail ou telefone) e sem testes</b>. Oportunidades = pessoas com card no pipeline Vendas Principal (RGV). Daí em diante, só dados do HubSpot, com etapas cumulativas. Clique numa etapa para ver as pessoas.</p></div></div>
+  <div class="tf"><div class="card"><div class="tfl" id="tfun"></div><p class="fnote" id="tf-note"></p></div>
+  <aside class="side" aria-labelledby="h-ab"><h3 id="h-ab" style="font-size:1.05rem">Oportunidades em aberto</h3><div id="aberto"></div></aside>
+</div></section>
+<section aria-label="Destaques"><div class="hl" id="hl"></div><p class="sec2" id="sec2"></p></section>
+
+<div class="two">
+<section class="card" aria-labelledby="h-fun"><div class="cardh"><h3 id="h-fun">Como os leads avançam</h3><button class="btn" id="eight" type="button" aria-pressed="false">Ver oito etapas</button></div>
+  <p class="fnote">Funil cumulativo: cada pessoa conta na etapa em que o card da live está e em todas as anteriores. Quem chegou a Venda também está em Sinal. Card perdido conta até a última etapa em que entrou. Clique numa etapa para ver as pessoas.</p>
+  <div class="fl" id="funnel"></div></section>
+<section class="card" aria-labelledby="h-pos"><div class="cardh"><h3 id="h-pos">O que aconteceu após o diagnóstico?</h3></div>
+  <p class="fnote" id="pos-n"></p>
+  <div class="comp" id="comp" aria-hidden="true"></div>
+  <div class="pl" id="pos"></div>
+  <p class="fnote">Uma situação por pessoa, pela etapa atual do card considerado. "Outras etapas" são cards em aberto (follow-up, negociação etc.), sem perda registrada. Não indica comparecimento nem pagamento além do que a etapa do card diz.</p></section>
+</div>
+
+<section aria-labelledby="h-vin"><div class="sechead"><div><h3 id="h-vin">Vínculo com a live</h3><p class="sub">Receita atribuída = venda em card do Vendas Principal com nome com "LIVE - XEQUE MATE - 16/12", criado no período. Isso não prova que a live gerou receita incremental: parte dessas pessoas poderia comprar por outro caminho.</p></div></div>
+  <div class="tblwrap"><table class="cmp" id="t-vin"><thead><tr><th>Vínculo</th><th>Pessoas</th><th>Diag. realizados</th><th>Vendas</th><th>Receita</th><th>Diag. → venda</th><th>Pessoa → venda</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <details class="more-d"><summary>Ver detalhes por etapa</summary><div><div class="tblwrap"><table id="t-origem" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div></details></section>
+
+<section aria-labelledby="h-prod"><h3 id="h-prod">Produto vendido</h3><div id="prod"></div>
+  <details class="more-d" id="li-d"><summary>Ver itens de linha</summary><div><div class="tblwrap"><table id="t-li" class="mx"><thead><tr><th>Item de linha</th><th>Vendas</th><th>Cadeiras</th><th>Valor dos itens</th><th>Ticket médio por cadeira</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div></details></section>
+
+
+</div>
+
+<div class="zone" id="sec-perfil"><h2 class="zt">Perfil dos leads</h2>
+<p class="sub">Quem trouxe resultado. Barras na mesma escala dentro de cada bloco. Faixas com menos de 5 pessoas aparecem tracejadas e marcadas como amostra pequena; na ordenação por valor elas ficam no fim. Clique numa linha para ver as pessoas.</p>
+<div class="ptools"><div class="seg" role="group" aria-label="Métrica"><button type="button" data-m="rec" aria-pressed="true">Receita</button><button type="button" data-m="conv" aria-pressed="false">Conversão</button><button type="button" data-m="rpp" aria-pressed="false">Receita por pessoa</button></div>
+  <div class="seg" role="group" aria-label="Ordem"><button type="button" data-o="faixa" aria-pressed="true">Ordem da faixa</button><button type="button" data-o="valor" aria-pressed="false">Maior valor</button></div></div>
+<section aria-labelledby="h-pf"><h3 id="h-pf">Número de funcionários</h3><p class="sub">Campo "Número de funcionários" do card no HubSpot.</p><div class="pg" id="p-func"></div></section>
+
+<section aria-labelledby="h-pfc"><h3 id="h-pfc">Faturamento mensal · campo do card no HubSpot</h3><p class="sub">Escala do HubSpot, que mistura faixas de tamanhos diferentes.</p><div class="pg" id="p-fatc"></div></section>
+<details class="more-d"><summary>Ver tabelas completas por etapa</summary><div>
+  <div class="tblwrap"><table id="t-func" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <div class="tblwrap"><table id="t-fat" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div></details>
+</div>
+
+<div class="zone" id="sec-equipe"><h2 class="zt">Equipe</h2>
+<section aria-labelledby="h-eq"><p class="sub" id="h-eq">Proprietário do card da live considerado. Conversão ao lado do volume de diagnósticos: taxa com poucos diagnósticos oscila muito.</p>
+  <div class="tblwrap"><table class="cmp mx" id="t-eq"><thead><tr><th>Vendedor</th><th>Pessoas</th><th>Diag. agendados</th><th>Diag. realizados</th><th>Vendas</th><th>Diag. → venda</th><th>Cadeiras</th><th>Receita</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <details class="more-d"><summary>Ver todas as etapas por vendedor</summary><div><div class="tblwrap"><table id="t-dono" class="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div></details></section>
+</div>
+
+<div class="zone" id="sec-aud"><h2 class="zt">Auditoria</h2>
+<section id="aud"><div class="sechead"><div><h3>Pessoas</h3><p class="sub">Uma linha por pessoa (cards juntados pelo mesmo contato, e-mail ou telefone). Venda em verde, perdido em vermelho. Segue os filtros do topo.</p></div><button class="dl" id="csv-p">Baixar CSV</button></div>
+  <div class="tools"><input type="search" id="q" placeholder="Buscar por nome, e-mail, telefone, ID…" aria-label="Buscar pessoas"><div class="filters" id="drill"></div><span class="small soft" id="p-msg"></span></div>
+  <div class="tblwrap aud"><table id="t-p"><thead><tr>
+  <th data-k="origem">Origem</th><th class="l" data-k="nome">Nome</th><th class="l" data-k="email">E-mail</th><th class="l" data-k="tel">Telefone</th><th class="l" data-k="fat">Faturamento</th><th class="l" data-k="func">Funcionários</th><th data-k="card">Card considerado</th><th class="l" data-k="etapa">Etapa do card</th><th class="l" data-k="lvn">Chegou até</th><th data-k="valor">Valor da venda</th><th data-k="cad">Cadeiras</th><th class="l">Itens de linha</th><th class="l" data-k="dono">Vendedor</th><th class="l">Cards no Vendas Principal</th><th class="l">Cards em outro pipeline (não contam)</th></tr></thead><tbody></tbody></table></div>
+  <div class="pager" id="pg-p"></div></section>
+<section id="audc"><div class="sechead"><div><h3>Cards da live</h3><p class="sub">Todos os cards da live (nome com "LIVE - XEQUE MATE - 16/12", criados a partir de 16/12/2026, qualquer pipeline) e a pessoa a que cada um foi ligado. Não segue os filtros.</p></div><button class="dl" id="csv-c">Baixar CSV</button></div>
+  <div class="tools"><input type="search" id="qc" placeholder="Buscar por ID, nome do card, vendedor…" aria-label="Buscar cards"><span class="small soft" id="c-msg"></span></div>
+  <div class="tblwrap aud"><table id="t-c"><thead><tr><th>ID HubSpot</th><th class="l">Nome do card</th><th>Criado em</th><th class="l">Pipeline</th><th class="l">Etapa atual</th><th class="l">Chegou até</th><th>Valor</th><th>Cadeiras</th><th class="l">Itens de linha (ID)</th><th class="l">Vendedor</th><th class="l">Origem da pessoa</th><th>Usado no funil</th></tr></thead><tbody></tbody></table></div>
+  <div class="pager" id="pg-c"></div></section>
+<section id="sep"><div class="sechead"><div><h3>Só com card em outro pipeline</h3><p class="sub">Pessoas com card da live apenas no RGV Processos ou no Evento. Contam nas levantadas de mão, mas não nas oportunidades nem no resto da página. <span id="sep-n"></span></p></div><button class="dl" id="csv-s">Baixar CSV</button></div>
+<div class="tblwrap"><table class="mx" id="t-sep"><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Faturamento</th><th>Funcionários</th><th>Teste</th><th>Cards (etapa)</th></tr></thead><tbody></tbody></table></div></section>
+</div>
+
+<div class="zone" id="metodo"><h2 class="zt">Metodologia</h2>
+<section class="rules" style="display:block">
+  <p><b>Base:</b> todos os negócios do HubSpot com nome contendo "LIVE - XEQUE MATE - 16/12", criados a partir de 16/12/2026, em qualquer pipeline (Vendas Principal, RGV Processos e Evento).</p>
+  <p><b>Pessoa:</b> cards juntados pelo mesmo contato do HubSpot, e-mail ou telefone (DDD + 8 últimos dígitos). Testes (card com a palavra "teste" no nome) ficam fora.</p>
+  <p><b>Levantadas de mão:</b> todas as pessoas com card da live, em qualquer pipeline (alinhamento da Joyce, 16/12).</p>
+  <p><b>Oportunidades:</b> pessoas com card no pipeline Vendas Principal (RGV). Só elas entram nas etapas seguintes, no perfil, na equipe e nos destaques. Quem só tem card no RGV Processos ou no Evento fica na lista separada.</p>
+  <p><b>Card considerado:</b> se a pessoa tem mais de um card no Vendas Principal, vale o mais avançado (venda primeiro).</p>
+  <p><b>Funil:</b> card em aberto conta pela etapa atual; card perdido conta até a última etapa em que entrou. Etapas cumulativas.</p>
+  <p><b>Após o diagnóstico e em aberto:</b> mesmas regras da aba Xeque Mate. Em aberto = card no Vendas Principal fora de Ganho e Perdido (inclui Sinal). O funil do topo termina em Ganho, logo após Reunião realizada.</p>
+  <p><b>Venda:</b> regra oficial RGV (Dinheiro Em Casa, Finalizando ou Ganho). Valor = campo Valor do card. Cadeiras = soma da quantidade dos itens de linha.</p>
+  <p><b>Fonte:</b> HubSpot na hora indicada no topo. Atualização manual.</p></section>
+</div>
+</div></main>
+<footer class="pad"><div class="in"><div class="foot2" id="foot"></div></div></footer>
+<script>
+const HS='https://app.hubspot.com/contacts/23586399/record/0-3/';
+const STEPS=[['Pessoas',null],['Com card da live',-1],['Em atendimento',1],['Agendamento',6],['Diagnóstico agendado',8],['Diagnóstico realizado',11],['Sinal',16],['Venda','v']];
+const SHORT=[0,1,4,5,6,7],LONG=[0,1,2,3,4,5,6,7];
+const SEP='Só card em outro pipeline';const ORIG=['Card no Vendas Principal'];
+const FUNC=['Não tenho funcionários','1-9','10-20','21-50','51-100','100+'];
+const POS=[['venda','Vendido','Venda pela regra oficial','k-venda'],['sinal','Sinal sem venda','Card aberto em Sinal ou Aprovado do Boleto','k-sinal'],['outras','Outras etapas sem perda registrada','Card aberto entre diagnóstico e sinal','k-outras'],['perd','Perdido','Card em Perdido','k-perd']];
+const SMALL=5;
+let J,C,st={origem:'',fat:'',func:'',dono:'',teste:false,drill:null,back:null,q:'',qc:'',pp:0,pc:0,sk:'origem',sd:1,eight:false,m:'rec',o:'faixa'};
+const PS=25;
+const fmt=n=>n.toLocaleString('pt-BR');const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=(a,b)=>b?(100*a/b).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
+const frac=(a,b)=>b?'<b>'+fmt(a)+'/'+fmt(b)+'</b> <span>'+pct(a,b)+'</span>':'—';
+const fd=s=>s?s.slice(0,10).split('-').reverse().join('/'):'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const dd=o=>esc(JSON.stringify(o));
+function reach(p,i){const s=STEPS[i][1];if(s===null)return true;const c=p.c;if(!c)return false;if(s===-1)return true;if(s==='v')return c.sale;return c.lv>=s}
+function stepName(p){let n=0;STEPS.forEach((s,i)=>{if(reach(p,i))n=i});return STEPS[n][0]}
+function posOf(p){const c=p.c;if(!c||!reach(p,5))return null;if(c.sale)return 'venda';if(c.lost)return 'perd';if(c.lv>=16)return 'sinal';return 'outras'}
+function fatKey(v){const s=String(v||'').toLowerCase();if(!s||/sem |não inform|nao inform|^-$/.test(s))return [1e15,1e15];if(/não tenho|nao tenho/.test(s))return [-1,-1];
+  const ns=[...s.matchAll(/([\d.,]+)\s*(milh\w*|mil)?/g)].map(m=>{const u=m[2]||(s.match(/(milh|mil)/)||[''])[0];return parseFloat(m[1].replace(/\./g,'').replace(',','.'))*(/milh/.test(u)?1e6:/mil/.test(u)?1e3:1)});
+  if(!ns.length)return [1e14,1e14];if(/menor|até|abaixo/.test(s))return [0,ns[0]];if(/maior|acima|mais de/.test(s))return [ns[0],1e13];return [ns[0],ns[1]!=null?ns[1]:ns[0]]}
+function orderFat(vals){return [...new Set(vals)].sort((a,b)=>{const x=fatKey(a),y=fatKey(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(String(b))})}
+function order(vals,base){const o=base.slice();[...new Set(vals)].sort().forEach(v=>{if(!o.includes(v))o.push(v)});return o}
+const fatv=p=>p.fonte_faixa+'|'+p.fat;
+const isSale=p=>p.c&&p.c.sale;const rev=rs=>rs.filter(isSale).reduce((a,p)=>a+p.c.valor,0);const cads=rs=>rs.filter(isSale).reduce((a,p)=>a+p.c.cad,0);
+function isOpen(p){const c=p.c;return !!c&&!c.sale&&!c.lost}
+function filt(p){return (!st.origem||p.origem===st.origem)&&(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono)}
+function lev(){return J.all.filter(filt)}
+const TF=[['Levantadas de mão','cards da live em qualquer pipeline, sem duplicados e sem testes'],['Oportunidades','pessoas com card no Vendas Principal (RGV)'],['Reunião agendada','',4],['Reunião realizada','',5],['Ganho','venda (Decisão e Contrato em diante)',7]];
+function topFunnel(){const L=lev(),B=base();const v=[L.length,B.length,...[4,5].map(s=>B.filter(p=>reach(p,s)).length),B.filter(isSale).length];const mx=v[0];
+  const W=v.map(x=>mx?100*x/mx:0);const fromP=B.filter(p=>p.origem===ORIG[0]).length;
+  $('tfun').innerHTML=TF.map((s,i)=>{const w0=W[i],w1=i<TF.length-1?W[i+1]:W[i]*.92;const cl=w0&&w1<=w0?'polygon(0 0,100% 0,'+(50+50*w1/w0)+'% 100%,'+(50-50*w1/w0)+'% 100%)':'none';
+    const nS=L.filter(p=>p.origem===SEP).length;const sub=i===0?fmt(v[0]-nS)+' com card no Principal · '+fmt(nS)+' só em outro pipeline':i===1?pct(v[1],v[0])+' das levantadas':pct(v[i],v[i-1])+' da etapa anterior · '+pct(v[i],v[0])+' das levantadas';
+    const d=i===0?{top:1}:i===1?{step:1}:{step:s[2]};
+    return '<button class="tfr s'+i+'" type="button" data-d="'+dd(d)+'" aria-label="'+esc(s[0]+': '+fmt(v[i])+'. Ver na auditoria')+'"><span class="nm">'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</span><span class="sh2"><i style="width:'+w0.toFixed(2)+'%;clip-path:'+cl+'"></i></span><span class="n">'+fmt(v[i])+'<small>'+sub+'</small></span></button>'}).join('');
+  const A=B.filter(isOpen);const E={};A.forEach(p=>{const e=p.c.pipe==='Vendas Principal (RGV)'?p.c.etapa:p.c.pipe+' · '+p.c.etapa;E[e]=(E[e]||0)+1});const vA=A.reduce((a,p)=>a+(p.c.valor||0),0);const nS=A.filter(p=>p.c.lv>=16).length;
+  $('aberto').innerHTML='<button class="tfr" type="button" style="display:block;padding:4px 0" data-d="'+dd({open:1})+'" aria-label="Ver as '+A.length+' oportunidades em aberto na auditoria"><span class="hk" style="padding:0"><span class="v" style="color:var(--water)">'+fmt(A.length)+'</span><span class="s">'+pct(A.length,v[1])+' das '+fmt(v[1])+' oportunidades</span></span></button>'+
+    '<button class="tfr" type="button" style="display:block;padding:2px 0;text-align:left" data-d="'+dd({open:1,step:6})+'" aria-label="Ver as '+nS+' pessoas em Sinal"><span class="s" style="font-weight:700">Em Sinal: <b style="color:var(--good)">'+fmt(nS)+'</b> '+(nS===1?'pessoa':'pessoas')+' · '+pct(nS,A.length)+' das em aberto</span></button>'+'<p class="fnote">Cards da live em qualquer etapa do funil que ainda não viraram Ganho nem Perdido, incluindo quem está em Sinal. Clique nos números para ver as pessoas.</p>'+
+    (A.length?'<table class="cmp"><thead><tr><th>Etapa atual</th><th>Pessoas</th></tr></thead><tbody>'+Object.entries(E).sort((a,b)=>b[1]-a[1]).map(([e,n])=>'<tr><td>'+esc(e)+'</td><td>'+fmt(n)+'</td></tr>').join('')+'</tbody></table>':'')+
+    (vA?'<p class="fnote">Soma do campo Valor desses cards: <b>'+brl(vA)+'</b> (valor em negociação, não é receita).</p>':'');
+  $('tf-note').innerHTML='Levantadas de mão = todas as pessoas com card da live, em qualquer pipeline, contadas uma vez só (mesmo contato, e-mail ou telefone) e sem testes. Oportunidades e etapas seguintes vêm só do pipeline Vendas Principal (RGV). '+fmt(L.filter(p=>p.origem===SEP).length)+' levantadas só têm card em outro pipeline (RGV Processos ou Evento) e param na primeira etapa. Receita das vendas: <b>'+brl(rev(B))+'</b> ('+fmt(cads(B))+' cadeiras).'}
+function base(){return J.pessoas.filter(p=>(st.teste||!p.teste)&&(!st.origem||p.origem===st.origem)&&(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)&&(!st.dono||p.dono===st.dono))}
+function cnt(n,d){return n?`<button class="cnt" data-d="${dd(d)}">${fmt(n)}</button>`:'<span class="zero">0</span>'}
+function funTable(id,label,key,opts,rows,kf){const t=$(id);kf=kf||(p=>p[key]);
+  t.tHead.innerHTML='<tr><th>'+label+'</th>'+STEPS.map(s=>'<th>'+s[0]+'</th>').join('')+'<th>Cadeiras</th><th>Receita</th><th>Pessoa → venda</th></tr>';
+  const line=(name,rs,dr)=>{const c=STEPS.map((s,i)=>rs.filter(p=>reach(p,i)).length);const r=rev(rs),cd=cads(rs);
+    return '<tr><td>'+esc(name)+'</td>'+c.map((n,i)=>'<td data-v="'+n+'">'+cnt(n,Object.assign({},dr,{step:i}))+'</td>').join('')+'<td data-v="'+cd+'">'+fmt(cd)+'</td><td data-v="'+r+'">'+brl(r)+'</td><td data-v="'+(c[0]?c[7]/c[0]:0)+'">'+pct(c[7],c[0])+'</td></tr>'};
+  t.tBodies[0].innerHTML=opts.filter(o=>rows.some(p=>kf(p)===o)).map(o=>line(typeof o==='string'&&o.includes('|')?o.split('|')[1]+' ('+o.split('|')[0]+')':o,rows.filter(p=>kf(p)===o),{[key]:o})).join('');
+  t.tFoot.innerHTML=line('Total',rows,{})}
+
+function render(){topFunnel();const rows=base();const c=STEPS.map((s,i)=>rows.filter(p=>reach(p,i)).length);const r=rev(rows),cd=cads(rows);
+  // destaques
+  $('hl').innerHTML=
+    '<div class="hk rev"><span class="l">Receita atribuída</span><span class="v">'+brl(r)+'</span><span class="s"><b>'+fmt(c[7])+'</b> vendas · <b>'+fmt(cd)+'</b> cadeiras</span></div>'+
+    '<div class="hk"><span class="l">Oportunidades (Vendas Principal)</span><span class="v">'+fmt(c[1])+'</span><span class="s">de <b>'+fmt(c[0])+'</b> oportunidades analisadas</span></div>'+
+    '<div class="hk"><span class="l">Diagnósticos realizados</span><span class="v">'+fmt(c[5])+'</span><span class="s"><b>'+pct(c[5],c[4])+'</b> dos '+fmt(c[4])+' agendados</span></div>'+
+    '<div class="hk"><span class="l">Diagnóstico → venda</span><span class="v">'+pct(c[7],c[5])+'</span><span class="s"><b>'+fmt(c[7])+'/'+fmt(c[5])+'</b> diagnósticos realizados</span></div>';
+  $('sec2').innerHTML='<span>Pessoa → venda: <b>'+pct(c[7],c[0])+'</b> ('+fmt(c[7])+'/'+fmt(c[0])+'; base: pessoas analisadas, com e sem card da live)</span><span>Oportunidade → venda: <b>'+pct(c[7],c[1])+'</b> ('+fmt(c[7])+'/'+fmt(c[1])+'; base: oportunidades)</span>';
+  // funil
+  const vis=st.eight?LONG:SHORT,mx=c[vis[0]];
+  $('funnel').innerHTML=vis.map((i,k)=>{const prev=k?c[vis[k-1]]:null;const w=mx?100*c[i]/mx:0;
+    return '<button class="fr'+(i===7?' v':'')+'" type="button" data-d="'+dd({step:i})+'" aria-label="'+esc(STEPS[i][0]+': '+fmt(c[i])+' pessoas. Ver na auditoria')+'"><span class="nm">'+STEPS[i][0]+'</span><span class="tk"><span class="bx" style="width:calc('+w.toFixed(2)+'% - '+(w?0:0)+'px);max-width:calc(100% - 4.5em)"></span><span class="n">'+fmt(c[i])+'</span></span>'+
+      '<span class="d">'+(k?pct(c[i],prev)+' da etapa anterior · '+(prev-c[i]>0?'−':'')+fmt(prev-c[i])+' pessoas':'Base do funil')+'</span></button>'}).join('');
+  $('eight').setAttribute('aria-pressed',st.eight);$('eight').textContent=st.eight?'Ver seis etapas':'Ver oito etapas';
+  // após diagnóstico
+  const dg=rows.filter(p=>reach(p,5)),pc={};POS.forEach(x=>pc[x[0]]=dg.filter(p=>posOf(p)===x[0]).length);
+  $('pos-n').textContent='Base: '+fmt(dg.length)+' pessoas que chegaram a Diagnóstico realizado.';
+  $('comp').innerHTML=dg.length?POS.filter(x=>pc[x[0]]).map(x=>'<i class="'+x[3]+'" style="flex:'+pc[x[0]]+' 1 0"></i>').join(''):'';
+  $('pos').innerHTML=POS.map(x=>'<button class="pr" type="button" data-d="'+dd({pos:x[0]})+'"><span class="sw '+x[3]+'"></span><span class="t">'+x[1]+'<small>'+x[2]+'</small></span><span class="c">'+fmt(pc[x[0]])+'<span>'+pct(pc[x[0]],dg.length)+'</span></span></button>').join('');
+  // vínculo
+  const vin=ORIG.map(o=>{const rs=rows.filter(p=>p.origem===o);const n5=rs.filter(p=>reach(p,5)).length,n7=rs.filter(isSale).length;
+    return '<tr><td>'+esc(o)+'</td><td>'+cnt(rs.length,{origem:o})+'</td><td>'+cnt(n5,{origem:o,step:5})+'</td><td>'+cnt(n7,{origem:o,step:7})+'</td><td>'+brl(rev(rs))+'</td><td class="fv">'+frac(n7,n5)+'</td><td class="fv">'+frac(n7,rs.length)+'</td></tr>'}).join('');
+  const sepN=J.sep.filter(p=>(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)).length,ncN=J.all.filter(p=>p.origem==='Planilha · sem card'&&(!st.fat||fatv(p)===st.fat)&&(!st.func||p.func===st.func)).length,sepHide=!!(st.origem||st.dono);
+  $('t-vin').tBodies[0].innerHTML=vin+(sepHide?'':'<tr class="out"><td>'+esc(SEP)+'</td><td>'+fmt(sepN)+'</td><td class="na" colspan="5">Fora das oportunidades (sem card no Vendas Principal). <a href="#sep">Ver lista separada</a></td></tr>');
+  $('t-vin').tFoot.innerHTML='<tr><td>Total analisado</td><td>'+fmt(c[0])+'</td><td>'+fmt(c[5])+'</td><td>'+fmt(c[7])+'</td><td>'+brl(r)+'</td><td class="fv">'+frac(c[7],c[5])+'</td><td class="fv">'+frac(c[7],c[0])+'</td></tr>';
+  funTable('t-origem','Origem','origem',ORIG,rows);
+  // produto
+  const S=rows.filter(isSale).map(p=>p.c);const G={};S.forEach(cc=>{const ls=cc.li.length?cc.li:[{nome:'Sem item de linha',qtd:0,valor:cc.valor}];const seen=new Set();ls.forEach(l=>{const g=G[l.nome]=G[l.nome]||{v:0,q:0,r:0};if(!seen.has(l.nome)){g.v++;seen.add(l.nome)}g.q+=l.qtd;g.r+=l.valor})});
+  const GE=Object.entries(G).sort((a,b)=>b[1].q-a[1].q);const tq=S.reduce((a,x)=>a+x.cad,0),tr=S.reduce((a,x)=>a+x.li.reduce((y,l)=>y+l.valor,0),0);
+  $('t-li').tBodies[0].innerHTML=GE.map(([n,g])=>'<tr><td>'+esc(n)+'</td><td data-v="'+g.v+'">'+fmt(g.v)+'</td><td data-v="'+g.q+'">'+fmt(g.q)+'</td><td data-v="'+g.r+'">'+brl(g.r)+'</td><td data-v="'+(g.q?g.r/g.q:0)+'">'+(g.q?brl(g.r/g.q):'—')+'</td></tr>').join('');
+  $('t-li').tFoot.innerHTML='<tr><td>Total</td><td>'+fmt(S.length)+'</td><td>'+fmt(tq)+'</td><td>'+brl(tr)+'</td><td>'+(tq?brl(tr/tq):'—')+'</td></tr>';
+  $('prod').innerHTML=!GE.length?'<p class="sub">Nenhuma venda no recorte.</p>':GE.length===1?'<p class="oneline">Um único produto: <b>'+esc(GE[0][0])+'</b> · '+fmt(GE[0][1].v)+' vendas · '+fmt(GE[0][1].q)+' cadeiras · ticket por cadeira <b>'+(GE[0][1].q?brl(GE[0][1].r/GE[0][1].q):'—')+'</b></p>':'<p class="sub">'+GE.length+' itens de linha diferentes nas vendas do recorte. Veja a tabela abaixo.</p>';
+  $('li-d').open=GE.length>1;
+  // perfis
+  profile('p-func',rows,p=>p.func,order(rows.map(p=>p.func),FUNC),'func');
+  const rf=rows.filter(p=>p.fonte_faixa==='Formulário'),rc=rows.filter(p=>p.fonte_faixa!=='Formulário');
+  
+  profile('p-fatc',rc,fatv,orderFat(rc.map(p=>p.fat)).map(v=>'Card|'+v),'fat');
+  funTable('t-func','Nº de funcionários','func',order(J.pessoas.map(p=>p.func),FUNC),rows);
+  funTable('t-fat','Faturamento mensal (fonte)','fat',orderFat(J.pessoas.map(p=>p.fat)).flatMap(v=>['Formulário|'+v,'Card|'+v]),rows,fatv);
+  // equipe
+  equipe(rows);
+  funTable('t-dono','Vendedor do card','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort((a,b)=>rows.filter(p=>p.dono===b).length-rows.filter(p=>p.dono===a).length),rows);
+  st.pp=0;renderP(rows);recorte(rows);pills()}
+
+function profile(id,rows,kf,opts,key){const T=rows.length,R=rev(rows);
+  let L=opts.map(o=>{const rs=rows.filter(p=>kf(p)===o);const n=rs.length,v=rs.filter(isSale).length,r=rev(rs);return {o,n,v,r,lab:o.includes('|')?o.split('|')[1]:o,m:st.m==='rec'?r:st.m==='conv'?(n?v/n:0):(n?r/n:0)}}).filter(x=>x.n);
+  if(st.o==='valor')L.sort((a,b)=>((a.n<SMALL)-(b.n<SMALL))||b.m-a.m||b.n-a.n);
+  if(!L.length){$(id).innerHTML='<p class="sub">Nenhuma pessoa no recorte.</p>';return}
+  const mx=Math.max(...L.map(x=>x.m));const mlab=st.m==='rec'?'Receita':st.m==='conv'?'Conversão pessoa → venda':'Receita por pessoa';
+  const mv=x=>st.m==='rec'?brl(x.r):st.m==='conv'?(x.n?pct(x.v,x.n):'—'):(x.n?brl(x.r/x.n):'—');
+  $(id).innerHTML='<div class="prow hd" aria-hidden="true"><span>Faixa</span><span>Pessoas</span><span>Vendas</span><span>'+mlab+'</span><span class="shh">Participação: base × receita</span></div>'+
+   L.map(x=>{const sm=x.n<SMALL,w=mx?100*x.m/mx:0,sb=T?100*x.n/T:0,sr=R?100*x.r/R:0;
+    return '<button class="prow" type="button" data-d="'+dd({[key]:x.o})+'"><span class="lb">'+esc(x.lab)+(sm?'<span class="tag">amostra pequena</span>':'')+'</span><span class="nb">'+fmt(x.n)+' <span>pess.</span></span><span class="fv">'+frac(x.v,x.n)+'</span>'+
+     '<span class="mb'+(sm?' small':'')+'">'+(w>0?'<i style="width:calc('+w.toFixed(2)+'% * .7)"></i>':'')+'<span>'+mv(x)+'</span></span>'+
+     '<span class="sh"><span>Base</span><i class="sb" style="width:'+sb.toFixed(2)+'%"></i><span>'+pct(x.n,T)+' / '+fmt(x.n)+(x.n===1?' pessoa':' pessoas')+'</span><span>Receita</span><i class="sr" style="width:'+sr.toFixed(2)+'%"></i><span>'+(R?pct(x.r,R)+' / '+brl(x.r):'—')+'</span></span></button>'}).join('')}
+
+function equipe(rows){const own=[...new Set(rows.map(p=>p.dono))];const nc='Sem card da live';
+  const line=(d,rs)=>{const a=rs.filter(p=>reach(p,4)).length,b=rs.filter(p=>reach(p,5)).length,v=rs.filter(isSale).length;
+    return '<tr><td>'+esc(d)+'</td><td data-v="'+rs.length+'">'+cnt(rs.length,d==='Total'?{}:{dono:d})+'</td><td data-v="'+a+'">'+fmt(a)+'</td><td data-v="'+b+'">'+cnt(b,d==='Total'?{step:5}:{dono:d,step:5})+'</td><td data-v="'+v+'">'+cnt(v,d==='Total'?{step:7}:{dono:d,step:7})+'</td><td class="fv" data-v="'+(b?v/b:-1)+'">'+frac(v,b)+'</td><td data-v="'+cads(rs)+'">'+fmt(cads(rs))+'</td><td data-v="'+rev(rs)+'">'+brl(rev(rs))+'</td></tr>'};
+  const ds=own.filter(d=>d!==nc).sort((a,b)=>rows.filter(p=>p.dono===b&&reach(p,5)).length-rows.filter(p=>p.dono===a&&reach(p,5)).length||a.localeCompare(b));
+  $('t-eq').tBodies[0].innerHTML=ds.map(d=>line(d,rows.filter(p=>p.dono===d))).join('');
+  const nr=rows.filter(p=>p.dono===nc);
+  $('t-eq').tFoot.innerHTML=line('Total',rows.filter(p=>p.dono!==nc))+(nr.length?'<tr class="out"><td>'+nc+' (à parte)</td><td>'+cnt(nr.length,{dono:nc})+'</td><td class="na" colspan="6">Sem vendedor de card da live</td></tr>':'')}
+
+function inDrill(p){const d=st.drill;if(!d)return true;if(d.step!=null&&!reach(p,d.step))return false;if(d.pos&&posOf(p)!==d.pos)return false;if(d.open&&!isOpen(p))return false;
+  if(d.fat!=null&&fatv(p)!==d.fat)return false;for(const k of ['origem','func','dono'])if(d[k]!=null&&p[k]!==d[k])return false;return true}
+function listP(rows){if(st.drill&&st.drill.top)rows=lev();const q=st.q.trim().toLowerCase();let L=rows.filter(inDrill).filter(p=>!q||[p.nome,p.email,p.tel,p.card,(p.cards||[]).join(' '),p.empresa].join(' ').toLowerCase().includes(q));
+  const k=st.sk,get=p=>k==='etapa'?(p.c?p.c.etapa:''):k==='valor'?(p.c&&p.c.sale?p.c.valor:0):k==='cad'?(p.c&&p.c.sale?p.c.cad:0):k==='lvn'?(p.c?(p.c.sale?99:p.c.lv):-1):(p[k]??'');
+  return L.sort((a,b)=>{const x=get(a),y=get(b);return (x>y?1:x<y?-1:0)*st.sd})}
+function pager(id,n,page,key,rer){const pages=Math.max(1,Math.ceil(n/PS));$(id).innerHTML=n>PS?'<button class="btn" type="button" data-pg="'+key+'" data-to="'+(page-1)+'"'+(page<=0?' disabled':'')+'>← Anterior</button><span>Página '+(page+1)+' de '+pages+'</span><button class="btn" type="button" data-pg="'+key+'" data-to="'+(page+1)+'"'+(page>=pages-1?' disabled':'')+'>Próxima →</button>':''}
+function renderP(rows){const L=listP(rows);window._P=L;const pages=Math.max(1,Math.ceil(L.length/PS));if(st.pp>=pages)st.pp=pages-1;const show=L.slice(st.pp*PS,st.pp*PS+PS);
+  $('t-p').tBodies[0].innerHTML=show.map(p=>{const c=p.c;return '<tr class="'+(c&&c.sale?'sale':c&&c.lost?'per':'')+'"><td>'+esc(p.origem)+(p.teste?' (teste)':'')+'</td><td class="l">'+esc(p.nome)+'</td><td class="l">'+esc(p.email)+'</td><td class="l">'+esc(p.tel)+'</td><td class="l">'+esc(p.fat)+' <span class="soft small">('+p.fonte_faixa+')</span></td><td class="l">'+esc(p.func)+'</td><td>'+(c?'<a href="'+HS+c.id+'" target="_blank" rel="noopener">'+c.id+'</a>':'-')+'</td><td class="l">'+(c?esc(c.pipe==='Vendas Principal (RGV)'?c.etapa:c.pipe+' · '+c.etapa):'')+'</td><td class="l">'+stepName(p)+(c&&c.lost?' (perdido)':'')+'</td><td>'+(c&&c.sale?brl(c.valor):'')+'</td><td>'+(c&&c.sale?fmt(c.cad):'')+'</td><td class="l">'+(c?c.li.map(l=>esc(l.nome)+' × '+fmt(l.qtd)+' ('+brl(l.valor)+')').join('<br>'):'')+'</td><td class="l">'+esc(c?c.dono:'')+'</td><td class="l">'+p.cards.map(i=>'<a href="'+HS+i+'" target="_blank" rel="noopener">'+i+'</a>').join(', ')+'</td><td class="w">'+p.outros.map(o=>'<a href="'+HS+o.id+'" target="_blank" rel="noopener">'+o.id+'</a> '+esc(o.nome)+' ('+esc(o.etapa)+')').join('<br>')+'</td></tr>'}).join('');
+  $('p-msg').textContent=fmt(L.length)+' pessoas na lista';pager('pg-p',L.length,st.pp,'p');
+  document.querySelectorAll('#t-p th').forEach(th=>th.removeAttribute('aria-sort'));const th=document.querySelector('#t-p th[data-k="'+st.sk+'"]');if(th)th.setAttribute('aria-sort',st.sd>0?'ascending':'descending')}
+function renderC(){const used=new Set(J.pessoas.map(p=>p.card));const own={};J.pessoas.concat(J.sep).forEach(p=>p.cards.forEach(i=>own[i]=p));
+  const q=st.qc.trim().toLowerCase();
+  const A=Object.values(C).sort((a,b)=>a.criado<b.criado?-1:a.criado>b.criado?1:a.id<b.id?-1:1);window._C=A.map(c=>[c,own[c.id]]);
+  const L=A.filter(c=>!q||[c.id,c.nome,c.dono,c.etapa,c.pipe].join(' ').toLowerCase().includes(q));const pages=Math.max(1,Math.ceil(L.length/PS));if(st.pc>=pages)st.pc=pages-1;
+  $('t-c').tBodies[0].innerHTML=L.slice(st.pc*PS,st.pc*PS+PS).map(c=>{const p=own[c.id];return '<tr class="'+(c.sale?'sale':c.lost?'per':'')+'"><td><a href="'+HS+c.id+'" target="_blank" rel="noopener">'+c.id+'</a></td><td class="l">'+esc(c.nome)+'</td><td>'+fd(c.criado)+'</td><td class="l">'+esc(c.pipe)+'</td><td class="l">'+esc(c.etapa)+'</td><td class="l">'+(c.sale?'Venda':STEPS.slice(2,7).filter(s=>c.lv>=s[1]).map(s=>s[0]).pop()||'Com card da live')+'</td><td>'+(c.valor?brl(c.valor):'')+'</td><td>'+(c.cad?fmt(c.cad):'')+'</td><td class="l">'+c.li.map(l=>esc(l.nome)+' × '+fmt(l.qtd)+' <span class="soft small">'+l.id+'</span>').join('<br>')+'</td><td class="l">'+esc(c.dono)+'</td><td class="l">'+esc(p?p.origem:'')+'</td><td>'+(used.has(c.id)?'Sim':'Não (card duplicado da mesma pessoa)')+'</td></tr>'}).join('');
+  $('c-msg').textContent=fmt(L.length)+' de '+fmt(A.length)+' cards';pager('pg-c',L.length,st.pc,'c')}
+function renderSep(){const L=J.sep.slice().sort((a,b)=>(a.teste-b.teste)||String(a.nome).localeCompare(String(b.nome)));const nt=L.filter(p=>!p.teste).length;
+  $('sep-n').textContent=nt+' pessoas'+(L.length>nt?' + '+(L.length-nt)+' teste(s)':'')+'.';
+  $('t-sep').tBodies[0].innerHTML=L.map(p=>'<tr><td class="l">'+esc(p.nome)+'</td><td class="l">'+esc(p.email)+'</td><td class="l">'+esc(p.tel)+'</td><td class="l">'+esc(p.fat)+'</td><td class="l">'+esc(p.func)+'</td><td>'+(p.teste?'sim':'')+'</td><td class="w">'+p.outros.map(o=>'<a href="'+HS+o.id+'" target="_blank" rel="noopener">'+o.id+'</a> '+esc(o.nome)+' ('+esc(o.etapa)+')').join('<br>')+'</td></tr>').join('');
+  $('csv-s').onclick=()=>dl('xeque-mate-1612-outro-pipeline.csv',['Nome','E-mail','Telefone','Faturamento','Funcionários','Teste','Cards'],L.map(p=>[p.nome,p.email,p.tel,p.fat,p.func,p.teste?'sim':'',p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]))}
+function lab(k,v){return k==='fat'&&v.includes('|')?v.split('|')[1]:v}
+function drillLabel(d){const x=[];if(d.top)x.push('levantadas de mão');if(d.open)x.push('oportunidades em aberto');if(d.step!=null&&!(d.top&&d.step===0))x.push('chegou a '+(d.top?TF.find(s=>s[2]===d.step)[0]:STEPS[d.step][0]));if(d.pos)x.push('após o diagnóstico: '+POS.find(p=>p[0]===d.pos)[1]);['origem','fat','func','dono'].forEach(k=>{if(d[k])x.push(lab(k,d[k]))});return x.join(' · ')||'todas'}
+function recorte(rows){const f=[['origem','Vínculo'],['fat','Faturamento'],['func','Funcionários'],['dono','Vendedor']].filter(([k])=>st[k]).map(([k,l])=>l+': '+lab(k,st[k]));
+  $('recorte').innerHTML='Recorte: <b>'+fmt(rows.length)+'</b> pessoas analisadas · '+(f.length?esc(f.join(' · ')):'sem filtros')+' · testes já excluídos';
+  $('clear').disabled=!f.length}
+function pills(){$('drill').innerHTML=st.drill?'<span class="pill">Mostrando: '+esc(drillLabel(st.drill))+' <button type="button" data-x="drill" aria-label="Limpar recorte da auditoria">×</button></span>'+(st.back?'<button class="backb" type="button" id="back">← Voltar ao gráfico</button>':''):''}
+function sel(id,k,vals,all,labf){const s=$(id);s.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option value="'+esc(v)+'">'+esc(labf?labf(v):v)+'</option>').join('');s.onchange=()=>{st[k]=s.value;render()}}
+function dl(name,H,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const b=new Blob(['﻿'+[H.map(q).join(';')].concat(rows.map(r=>r.map(q).join(';'))).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+function sortAgg(th){const t=th.closest('table'),i=[...th.parentNode.children].indexOf(th),tb=t.tBodies[0];const d=th.getAttribute('aria-sort')==='descending'?1:-1;t.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',d>0?'ascending':'descending');
+  [...tb.rows].sort((a,b)=>{const x=a.cells[i],y=b.cells[i];const xv=x.dataset.v!=null?+x.dataset.v:x.textContent,yv=y.dataset.v!=null?+y.dataset.v:y.textContent;return (xv>yv?1:xv<yv?-1:0)*d}).forEach(r=>tb.appendChild(r))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){st.drill=JSON.parse(b.dataset.d);st.back=b.closest('section,.zone');if(st.back&&!st.back.id)st.back.id='bk'+Math.random().toString(36).slice(2,7);st.backEl=b;st.pp=0;renderP(base());pills();$('aud').scrollIntoView({behavior:'smooth'});setTimeout(()=>{const bb=$('back');if(bb)bb.focus({preventScroll:true})},400);return}
+  if(e.target.id==='back'){const el=st.back;st.back=null;pills();if(el){el.scrollIntoView({behavior:'smooth',block:'start'});const f=st.backEl;if(f&&document.contains(f))setTimeout(()=>f.focus({preventScroll:true}),400)}return}
+  const pg=e.target.closest('[data-pg]');if(pg&&!pg.disabled){const to=+pg.dataset.to;if(pg.dataset.pg==='p'){st.pp=to;renderP(base())}else{st.pc=to;renderC()}return}
+  const m=e.target.closest('[data-m]');if(m){st.m=m.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===m));render();return}
+  const o=e.target.closest('[data-o]');if(o){st.o=o.dataset.o;document.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===o));render();return}
+  const x=e.target.closest('[data-x]');if(x){st.drill=null;st.back=null;st.pp=0;renderP(base());pills();return}
+  const th=e.target.closest('th');if(th){if(th.closest('#t-p')){const k=th.dataset.k;if(!k)return;st.sd=st.sk===k?-st.sd:1;st.sk=k;renderP(base())}else if(th.closest('.mx'))sortAgg(th)}});
+$('eight').onclick=()=>{st.eight=!st.eight;render()};
+$('clear').onclick=()=>{['origem','fat','func','dono'].forEach(k=>{st[k]='';$('f-'+k).value=''});render()};
+$('q').oninput=e=>{st.q=e.target.value;st.pp=0;renderP(base())};
+$('qc').oninput=e=>{st.qc=e.target.value;st.pc=0;renderC()};
+// secnav: realça a seção visível
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll('.secnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+['sec-geral','sec-perfil','sec-equipe','sec-aud'].forEach(i=>io.observe($(i)));
+$('csv-p').onclick=()=>dl('xeque-mate-1612-pessoas.csv',['Origem','Teste','Nome','E-mail','Telefone','Faturamento','Funcionários','Card considerado','Link','Pipeline','Etapa do card','Chegou até','Após o diagnóstico','Venda','Valor da venda','Cadeiras','Itens de linha','Vendedor','Cards no Vendas Principal','Cards em outro pipeline'],window._P.map(p=>{const c=p.c,ps=posOf(p);return [p.origem,p.teste?'sim':'',p.nome,p.email,p.tel,p.fat,p.func,c?c.id:'',c?HS+c.id:'',c?c.pipe:'',c?c.etapa:'',stepName(p),ps?POS.find(x=>x[0]===ps)[1]:'',c&&c.sale?'sim':'',c&&c.sale?c.valor.toFixed(2).replace('.',','):'',c&&c.sale?c.cad:'',c?c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '):'',c?c.dono:'',p.cards.join(' '),p.outros.map(o=>o.id+' '+o.nome+' ('+o.etapa+')').join(' | ')]}));
+$('csv-c').onclick=()=>dl('xeque-mate-1612-cards.csv',['ID HubSpot','Link','Nome do card','Criado em','Pipeline','Etapa atual','Venda','Valor','Cadeiras','Itens de linha','Vendedor','Origem da pessoa','Nome da pessoa'],window._C.map(([c,p])=>[c.id,HS+c.id,c.nome,fd(c.criado),c.pipe,c.etapa,c.sale?'sim':'',c.valor.toFixed(2).replace('.',','),c.cad||'',c.li.map(l=>l.nome+' x'+l.qtd+' ('+l.id+')').join(' | '),c.dono,p?p.origem:'',p?p.nome:'']));
+const toD=s=>{const m=String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+fetch('/xeque2.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  J=j;C=j.cards;j.pessoas=j.pessoas.filter(p=>!p.teste);j.pessoas.forEach(p=>{p.c=p.card?C[p.card]:null;p.dono=p.c?p.c.dono:'Sem card da live'});J.all=j.pessoas;J.sep=j.pessoas.filter(p=>p.origem===SEP);J.pessoas=j.pessoas.filter(p=>ORIG.includes(p.origem));
+  const dts=Object.values(C).map(x=>x.criado).sort(),g=toD(J.gerado);J._dias=g?Math.round((g-new Date(dts[0]+'T00:00'))/864e5):'—';
+  renderSep();renderC();
+  sel('f-origem','origem',ORIG,'Todos');
+  const fv=[...orderFat(J.pessoas.filter(p=>p.fonte_faixa!=='Formulário').map(p=>p.fat)).map(v=>'Card|'+v)];
+  sel('f-fat','fat',fv,'Todas as faixas',v=>lab('fat',v));
+  sel('f-func','func',order(J.pessoas.map(p=>p.func),FUNC).filter(v=>J.pessoas.some(p=>p.func===v)),'Todas');sel('f-dono','dono',[...new Set(J.pessoas.map(p=>p.dono))].sort(),'Todos');
+  $('stamp').innerHTML='Atualizado em <b>'+esc(J.gerado)+'</b> (Brasília)';$('m-jan').innerHTML='Cards da live criados de <b>'+fd(dts[0])+' a '+fd(dts[dts.length-1])+'</b>';
+  const U=J.universo||{},an=J.pessoas.filter(p=>!p.teste),fora=an.filter(p=>p.origem===ORIG[1]).length,sepN=J.sep.filter(p=>!p.teste).length;
+  $('foot').innerHTML=[[U.cards_total,'cards da live no HubSpot (todos os pipelines, com testes)'],[U.pessoas_total,'pessoas únicas, com testes'],[U.pessoas_teste,'teste(s) retirado(s)'],[J.all.length,'levantadas de mão (pessoas únicas, sem testes)'],[J.sep.length,'só com card em outro pipeline'],[J.pessoas.length,'oportunidades (pessoas com card no Vendas Principal)'],[U.cards_principal,'cards no Vendas Principal, sem testes']].map(x=>'<div><b>'+(x[0]!=null?fmt(x[0]):'—')+'</b>'+x[1]+'</div>').join('')+'<div style="grid-column:1/-1">Fonte: HubSpot. Não é audiência da live nem total de inscrições.</div>';
+  render()});
+</script>
+</body></html>
