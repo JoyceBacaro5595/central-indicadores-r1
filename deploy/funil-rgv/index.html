@@ -615,7 +615,7 @@ document.getElementById('seg-more').onclick=()=>{st.showAll=!st.showAll;render()
 
 fetch('dados.json').then(r=>r.json()).then(j=>{
   DATA=j; D=j.dict;
-  document.getElementById('stamp').textContent=`Dados lidos do HubSpot em 18/12/2026 · ${fmt(j.rows.length)} negócios · datas no horário de Brasília.`;
+  document.getElementById('stamp').textContent=`Dados lidos do HubSpot em 21/12/2026 · ${fmt(j.rows.length)} negócios · datas no horário de Brasília.`;
   document.getElementById('foot').textContent='Fonte: HubSpot, pipelines Vendas Principal (RGV) e Pipeline de Vendas (Boleto). Planilha de auditoria com todos os negócios, regras e conferências: funil-rgv-empresarial-2026.xlsx.';
   render();
 }).catch(()=>{document.getElementById('funnel').innerHTML='<div class="loading">Não consegui carregar os dados. Recarregue a página.</div>';});
