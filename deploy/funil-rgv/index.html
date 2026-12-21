@@ -208,6 +208,10 @@ h3{font-size:1.2rem;font-weight:800}
 .side p{font-size:.9rem;color:var(--soft)}
 .side p b{color:var(--ink)}
 .side .big{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.05;color:var(--water);font-variant-numeric:tabular-nums}
+.sdiv{border:0;border-top:1px solid var(--line);margin:6px 0 2px;width:100%}
+.side .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:.9rem;color:var(--soft);margin:0}
+.side .sl b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.side .sl .lnk{font-weight:700}
 .side .lnk{font:inherit;font-weight:800;background:none;border:0;padding:0;color:var(--water);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .tf{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:clamp(18px,2.6vw,32px);align-items:stretch}
 .tf>.card{height:100%}
@@ -278,7 +282,7 @@ h3{font-size:1.2rem;font-weight:800}
 <main class="pad"><div class="in" style="display:flex;flex-direction:column;gap:clamp(28px,4vw,48px)">
 <section class="zone" id="sec-geral" aria-labelledby="h-tf"><div class="sechead"><div><h2 id="h-tf">Funil de vendas</h2><p class="sub" id="headline">Carregando os dados do HubSpot…</p></div></div>
   <div class="tf"><div class="card"><div class="tfl" id="funnel"><div class="loading">Carregando…</div></div><p class="fnote">A largura de cada faixa acompanha o volume da etapa. Clique numa etapa para ver os negócios.</p></div>
-  <aside class="side" aria-labelledby="h-sn"><h3 id="h-sn" style="font-size:1.05rem">Vendas sem reunião realizada</h3><div id="salenote"></div></aside></div>
+  <aside class="side" aria-labelledby="h-sn"><h3 id="h-sin" style="font-size:1.05rem">Sinais</h3><div id="sinbox"></div><hr class="sdiv"><h3 id="h-sn" style="font-size:1.05rem">Vendas sem reunião realizada</h3><div id="salenote"></div></aside></div>
   <div class="hl" id="kpis"></div>
 </section>
 
@@ -380,23 +384,23 @@ function passBase(r){
 }
 // returns which stages this row counts in, under the current mode
 function stagesOf(r){
-  const out={lead:false,mql:false,ag:false,re:false,v:false,vNoMeet:false,lost:false};
+  const out={lead:false,mql:false,ag:false,re:false,v:false,vNoMeet:false,lost:false,sin:false,sinNow:false};
   if(st.mode==='saf'){
     if(!r[2]||!inMonth(r[1])) return out;
     out.lead=true; out.mql=!!r[3];
     const ok=!st.mqlOnly||r[3];
-    out.ag=ok&&!!r[4]; out.re=ok&&!!r[5]; out.v=ok&&!!r[6]; out.lost=ok&&!!r[20];
+    out.ag=ok&&!!r[4]; out.re=ok&&!!r[5]; out.v=ok&&!!r[6]; out.lost=ok&&!!r[20]; out.sin=ok&&!!r[25];
   } else {
     out.lead=!!r[2]&&inMonth(r[1]); out.mql=out.lead&&!!r[3];
     const ok=!st.mqlOnly||r[3];
-    out.ag=ok&&inMonth(r[4]); out.re=ok&&inMonth(r[5]); out.v=ok&&inMonth(r[6]); out.lost=ok&&!!r[20]&&inMonth(r[20]);
+    out.ag=ok&&inMonth(r[4]); out.re=ok&&inMonth(r[5]); out.v=ok&&inMonth(r[6]); out.lost=ok&&!!r[20]&&inMonth(r[20]); out.sin=ok&&inMonth(r[25]);
   }
-  out.vNoMeet=out.v&&!r[5];
+  out.vNoMeet=out.v&&!r[5]; out.sinNow=out.sin&&D.et[r[15]]==='Sinal';
   return out;
 }
-function dateFor(r,k){ return k==='ag'?r[4]:k==='re'?r[5]:k==='v'?r[6]:k==='lost'?r[20]:r[1]; }
-function emptyAgg(){return {lead:0,mql:0,ag:0,re:0,v:0,vNoMeet:0,val:0,cancel:0,ch:0,lost:0};}
-function addAgg(a,s,r){ for(const k of ['lead','mql','ag','re','v','vNoMeet','lost']) if(s[k]) a[k]++; if(s.v){a.val+=r[7]; a.ch+=r[19]||0; if(r[8])a.cancel++;} }
+function dateFor(r,k){ return (k==='sin'||k==='sinNow')?r[25]:k==='ag'?r[4]:k==='re'?r[5]:k==='v'?r[6]:k==='lost'?r[20]:r[1]; }
+function emptyAgg(){return {lead:0,mql:0,ag:0,re:0,v:0,vNoMeet:0,val:0,cancel:0,ch:0,lost:0,sin:0,sinNow:0,sinV:0,sinVal:0};}
+function addAgg(a,s,r){ for(const k of ['lead','mql','ag','re','v','vNoMeet','lost','sin','sinNow']) if(s[k]) a[k]++; if(s.sin&&r[6]) a.sinV++; if(s.sinNow) a.sinVal+=r[26]||0; if(s.v){a.val+=r[7]; a.ch+=r[19]||0; if(r[8])a.cancel++;} }
 
 // ---- buckets -------------------------------------------------------------
 const NS='http://www.w3.org/2000/svg';
@@ -431,6 +435,11 @@ function renderFunnel(a){
     return `<button class="tfr s${i}" type="button" data-k="${s.k}" aria-label="${esc(nm[i]+': '+fmt(vals[i])+'. Ver negócios')}"><span class="nm">${nm[i]}<small>${hint[i]}</small></span><span class="sh2"><i style="width:${Math.max(w0,.4).toFixed(2)}%;clip-path:${cl}"></i></span><span class="n">${fmt(vals[i])}<small>${sub}</small></span></button>`;
   }).join('');
   box.querySelectorAll('.tfr').forEach(b=>b.onclick=()=>openList(b.dataset.k,null));
+  const sb=document.getElementById('sinbox'), oth=a.sin-a.sinV-a.sinNow;
+  sb.innerHTML=a.sin?`<button class="lnk" id="sin-all" type="button" aria-label="Ver os negócios que passaram por Sinal"><span class="big">${fmt(a.sin)}</span></button><p>negócios entraram em Sinal ${st.mode==='occ'?'no recorte':'entre os leads do recorte'}.</p>
+<p class="sl"><span>Viraram venda</span><b>${fmt(a.sinV)} · ${pf(pct(a.sinV,a.sin))}</b><button class="lnk" id="sin-now" type="button">Estão em Sinal hoje</button><b>${fmt(a.sinNow)}</b><span>Perdidos, cancelados ou voltaram</span><b>${fmt(oth)}</b></p>
+${a.sinNow?`<p>Valor dos cards em Sinal hoje: <b>${brl(a.sinVal)}</b> (em negociação, não é receita).</p>`:''}<p>Sinal existe só no pipeline Vendas Principal. Conta a última entrada do card na etapa.</p>`:'<p>Nenhum negócio entrou em Sinal com estes filtros.</p>';
+  if(a.sin){document.getElementById('sin-all').onclick=()=>openList('sin',null);document.getElementById('sin-now').onclick=()=>openList('sinNow',null);}
   const note=document.getElementById('salenote');
   if(a.v){
     const withM=a.v-a.vNoMeet;
@@ -599,7 +608,7 @@ function openList(k,seg,month,reason,city){
   });
   st.month=saveMonth;
   LISTK=kk;
-  const label={lead:'Leads',mql:'MQL',ag:'Reuniões agendadas',re:'Reuniões realizadas',v:'Vendas',lost:'Perdidos'}[kk]+(k==='vNoMeet'?' sem reunião realizada':'')+(reason?' · '+D.lr[+reason.split('|')[1]]:'')+(city!=null?' · '+D.cidade[city]:'');
+  const label={lead:'Leads',mql:'MQL',ag:'Reuniões agendadas',re:'Reuniões realizadas',v:'Vendas',lost:'Perdidos',sin:'Passaram por Sinal',sinNow:'Em Sinal hoje'}[kk]+(k==='vNoMeet'?' sem reunião realizada':'')+(reason?' · '+D.lr[+reason.split('|')[1]]:'')+(city!=null?' · '+D.cidade[city]:'');
   const parts=[];
   const mm=month||st.month; parts.push(mm?CYC[mm-1][0]:(st.ptype==='mes'?'2026':'RGV 38 a 47'));
   parts.push((st.mode==='occ'?'em que aconteceu':'safra (criação do lead)')+' · por '+(st.ptype==='mes'?'mês':'ciclo'));
@@ -610,7 +619,7 @@ function openList(k,seg,month,reason,city){
   document.getElementById('d-title').textContent=`${label}: ${fmt(LIST.length)}`;
   const sumV=kk==='v'?LIST.reduce((s,r)=>s+r[7],0):0;
   document.getElementById('d-sub').textContent=parts.join(' · ')+(kk==='v'?' · '+brl(sumV):'');
-  document.getElementById('d-datecol').textContent={lead:'Data de criação',mql:'Data de criação',ag:'Agendada em',re:'Realizada em',v:'Venda em'}[kk];
+  document.getElementById('d-datecol').textContent={lead:'Data de criação',mql:'Data de criação',ag:'Agendada em',re:'Realizada em',v:'Venda em',sin:'Entrou em Sinal',sinNow:'Entrou em Sinal'}[kk];
   document.getElementById('d-q').value=''; LISTN=300; drawList();
   document.getElementById('drawer').hidden=false; document.getElementById('d-close').focus();
 }
